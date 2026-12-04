@@ -1,0 +1,60 @@
+name: Daily Free EU & Identity Vacancy Collector
+
+on:
+  schedule:
+    - cron: '0 6 * * *' # Runs daily at 06:00 UTC (07:00 CET)
+  workflow_dispatch: # Allows manual 1-click run anytime
+
+permissions:
+  contents: write
+
+jobs:
+  collect-vacancies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch Open EU & Remote Identity Leadership Feeds
+        run: |
+          python3 - << 'EOF'
+          import json, urllib.request, re
+          from datetime import datetime
+
+          jobs = []
+          headers = {'User-Agent': 'Mozilla/5.0'}
+
+          # Fetch Arbeitnow multi-page free EU listings
+          for page in [1, 2, 3]:
+              try:
+                  req = urllib.request.Request(f"https://arbeitnow.com{page}", headers=headers)
+                  with urllib.request.urlopen(req, timeout=15) as resp:
+                      data = json.loads(resp.read().decode())
+                      for item in data.get("data", []):
+                          text = f"{item.get('title','')} {item.get('description','')}"
+                          if re.search(r'(head|director|senior.*manager|program|project|delivery|operations|cio|cto)', item.get('title',''), re.I) and \
+                             re.search(r'(identity|eidas|wallet|passport|biometric|iam|security|gov|public|it)', text, re.I):
+                              jobs.append({
+                                  "title": item["title"],
+                                  "company": item.get("company_name", "EU Employer"),
+                                  "country": "Remote" if item.get("remote") else "Germany",
+                                  "city": item.get("location", "Europe"),
+                                  "roleTrack": "Head of IT" if re.search(r'head of it|cio|cto', item["title"], re.I) else "Program & Project Management",
+                                  "domain": "Identity Security & IAM" if re.search(r'identity|iam|eidas|wallet', text, re.I) else "Executive IT & GovTech",
+                                  "source": "Daily EU Feed",
+                                  "posted": datetime.now().strftime("%Y-%m-%d"),
+                                  "summary": re.sub(r'<[^<]+?>', '', item.get("description", ""))[:180] + "...",
+                                  "url": item["url"]
+                              })
+              except Exception:
+                  pass
+
+          with open("jobs.json", "w") as f:
+              json.dump({"updated": datetime.utcnow().isoformat(), "jobs": jobs[:40]}, f, indent=2)
+          EOF
+
+      - name: Commit updated jobs.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add jobs.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update daily EU vacancies" && git push)
