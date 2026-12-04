@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EU Identity & Executive Vacancy Tracker (100% Free Live Feed)</title>
+  <script src="https://tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+  <div class="max-w-7xl mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-800 pb-6">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-cyan-400">Zero-Cost Automated Intelligence</span>
+        <h1 class="text-2xl md:text-3xl font-bold mt-1">EU Identity & IT Leadership Vacancy Dashboard</h1>
+        <p class="text-slate-400 text-sm mt-1">Senior PM, Head of IT, Head of Delivery/Ops &bull; EUDI Wallet, eID, Passports &amp; IAM</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="statusBadge" class="px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+          Syncing Free EU Feeds...
+        </span>
+        <button onclick="loadAllFeeds()" class="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-sm font-medium transition">
+          Refresh Now
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+      <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+        <div class="text-xs text-slate-400">Matching Vacancies</div>
+        <div id="kpiTotal" class="text-2xl font-bold mt-1">0</div>
+      </div>
+      <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+        <div class="text-xs text-slate-400">Identity / eID / Security</div>
+        <div id="kpiIdentity" class="text-2xl font-bold text-cyan-400 mt-1">0</div>
+      </div>
+      <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+        <div class="text-xs text-slate-400">Countries Represented</div>
+        <div id="kpiCountries" class="text-2xl font-bold text-emerald-400 mt-1">0</div>
+      </div>
+      <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+        <div class="text-xs text-slate-400">Head / Director / Senior</div>
+        <div id="kpiExec" class="text-2xl font-bold text-purple-400 mt-1">0</div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6 bg-slate-900/60 p-4 rounded-xl border border-slate-800">
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">European Region / Country</label>
+        <select id="countryFilter" onchange="renderDashboard()" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm">
+          <option value="ALL">All Europe &amp; Remote EU</option>
+          <option value="Malta">Malta</option>
+          <option value="Germany">Germany</option>
+          <option value="Netherlands">Netherlands</option>
+          <option value="Belgium">Belgium (Brussels EU)</option>
+          <option value="France">France</option>
+          <option value="Czechia">Czechia (EUSPA)</option>
+          <option value="Remote">Remote (Europe)</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Leadership Track</label>
+        <select id="roleFilter" onchange="renderDashboard()" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm">
+          <option value="ALL">All Leadership Tracks</option>
+          <option value="Head of IT">Head of IT / CIO / CTO</option>
+          <option value="Delivery & Operations">Head of Delivery / Operations</option>
+          <option value="Program & Project Management">Senior PM / Program Director</option>
+          <option value="Identity & Security">Identity &amp; Security Leadership</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Domain Focus</label>
+        <select id="domainFilter" onchange="renderDashboard()" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm">
+          <option value="ALL">All Relevant Domains</option>
+          <option value="EUDI Wallet & eIDAS">EUDI Wallet &amp; eIDAS 2.0</option>
+          <option value="Citizen ID & Passports">Citizen ID, eID &amp; Passports</option>
+          <option value="Identity Security & IAM">Identity Security &amp; IAM</option>
+          <option value="Executive IT & GovTech">Executive IT &amp; GovTech</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Keyword Filter</label>
+        <input id="searchInput" oninput="renderDashboard()" type="text" placeholder="e.g. eIDAS, passport, wallet, head..." class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm focus:outline-none focus:border-cyan-500" />
+      </div>
+    </div>
+
+    <div id="feedMeta" class="text-xs text-slate-400 mt-4"></div>
+    <div id="jobsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4"></div>
+  </div>
+
+  <script>
+    // Baseline curated Malta & EU Agency roles (always preserved alongside live feeds)
+    const BASELINE_EU_ROLES = [
+      {
+        title: "Head (EU Digital Identity Wallet)",
+        company: "Malta Digital Innovation Authority (MDIA)",
+        country: "Malta",
+        city: "Birkirkara, Malta",
+        roleTrack: "Head of IT",
+        domain: "EUDI Wallet & eIDAS",
+        source: "Malta Public Sector",
+        posted: "Active Call",
+        summary: "Directs tendering, architecture, security compliance, and operation of Malta's EUDI Wallet under Regulation (EU) 2024/1183.",
+        url: "https://jobhound.mt"
+      },
+      {
+        title: "Senior Manager (Project Management)",
+        company: "Ministry for Home Affairs and Security",
+        country: "Malta",
+        city: "Valletta, Malta",
+        roleTrack: "Program & Project Management",
+        domain: "Executive IT & GovTech",
+        source: "recruitment.gov.mt",
+        posted: "Closing Dec 14, 2026",
+        summary: "Senior project leadership within the Department of Police (Salary Scale 5 plus allowances).",
+        url: "https://recruitment.gov.mt"
+      },
+      {
+        title: "Operations Security Manager",
+        company: "EU Agency for the Space Programme (EUSPA)",
+        country: "Czechia",
+        city: "Prague, Czechia",
+        roleTrack: "Identity & Security",
+        domain: "Executive IT & GovTech",
+        source: "EU Institutions",
+        posted: "Active Call",
+        summary: "Oversees operational security frameworks and high-assurance service continuity across EU-wide infrastructure.",
+        url: "https://europa.eu"
+      },
+      {
+        title: "Service Operations Manager (IAM)",
+        company: "LeoVegas Group",
+        country: "Malta",
+        city: "Sliema, Malta",
+        roleTrack: "Delivery & Operations",
+        domain: "Identity Security & IAM",
+        source: "Malta Tech",
+        posted: "Active Listing",
+        summary: "Leads continuous delivery of 24/7 production monitoring and enterprise Identity & Access Management operations (€45k–€67.5k).",
+        url: "https://careerjet.com.mt"
+      }
+    ];
+
+    let allJobs = [...BASELINE_EU_ROLES];
+
+    const ROLE_KEYWORDS = /(head|director|vp|vice president|chief|cio|cto|ciso|senior.*manager|program.*manager|project.*manager|delivery.*manager|operations.*manager)/i;
+    const DOMAIN_KEYWORDS = /(identity|eidas|wallet|passport|biometric|iam|access management|trust service|cyber|security|it|infrastructure|digital|gov)/i;
+
+    function classifyRole(title) {
+      const t = title.toLowerCase();
+      if (t.includes("head of it") || t.includes("cio") || t.includes("cto")) return "Head of IT";
+      if (t.includes("delivery") || t.includes("operations") || t.includes("service")) return "Delivery & Operations";
+      if (t.includes("security") || t.includes("ciso") || t.includes("iam")) return "Identity & Security";
+      return "Program & Project Management";
+    }
+
+    function classifyDomain(text) {
+      const t = text.toLowerCase();
+      if (t.includes("wallet") || t.includes("eidas")) return "EUDI Wallet & eIDAS";
+      if (t.includes("passport") || t.includes("citizen") || t.includes("eid") || t.includes("biometric")) return "Citizen ID & Passports";
+      if (t.includes("iam") || t.includes("access") || t.includes("identity") || t.includes("security")) return "Identity Security & IAM";
+      return "Executive IT & GovTech";
+    }
+
+    function detectCountry(locationStr, isRemote) {
+      const loc = (locationStr || "").toLowerCase();
+      if (loc.includes("malta")) return "Malta";
+      if (loc.includes("berlin") || loc.includes("munich") || loc.includes("frankfurt") || loc.includes("hamburg") || loc.includes("germany")) return "Germany";
+      if (loc.includes("amsterdam") || loc.includes("rotterdam") || loc.includes("netherlands")) return "Netherlands";
+      if (loc.includes("brussels") || loc.includes("belgium")) return "Belgium";
+      if (loc.includes("paris") || loc.includes("france")) return "France";
+      if (loc.includes("prague") || loc.includes("czech")) return "Czechia";
+      return isRemote ? "Remote" : "Germany";
+    }
+
+    async function loadAllFeeds() {
+      const badge = document.getElementById("statusBadge");
+      const meta = document.getElementById("feedMeta");
+      badge.textContent = "Fetching Free Open Feeds...";
+
+      let merged = [...BASELINE_EU_ROLES];
+      let liveCount = 0;
+
+      // 1. Fetch daily GitHub Actions snapshot (jobs.json) if available
+      try {
+        const localRes = await fetch("./jobs.json?t=" + Date.now());
+        if (localRes.ok) {
+          const localData = await localRes.json();
+          if (Array.isArray(localData.jobs)) {
+            merged = [...merged, ...localData.jobs];
+            liveCount += localData.jobs.length;
+          }
+        }
+      } catch (_) {}
+
+      // 2. Fetch live from Arbeitnow Free Public EU Job Board API (No API key required)
+      try {
+        const arbRes = await fetch("https://arbeitnow.com");
+        if (arbRes.ok) {
+          const arbData = await arbRes.json();
+          const relevantArb = (arbData.data || []).filter(j => {
+            const combined = `${j.title} ${(j.tags || []).join(" ")} ${j.description || ""}`;
+            return ROLE_KEYWORDS.test(j.title) && DOMAIN_KEYWORDS.test(combined);
+          }).map(j => ({
+            title: j.title,
+            company: j.company_name,
+            country: detectCountry(j.location, j.remote),
+            city: j.location || (j.remote ? "Remote EU" : "Europe"),
+            roleTrack: classifyRole(j.title),
+            domain: classifyDomain(`${j.title} ${j.description || ""}`),
+            source: "Arbeitnow EU (Free API)",
+            posted: new Date(j.created_at * 1000).toLocaleDateString(),
+            summary: (j.description || "").replace(/<\/?[^>]+(>|$)/g, "").slice(0, 175) + "...",
+            url: j.url
+          }));
+          merged = [...merged, ...relevantArb];
+          liveCount += relevantArb.length;
+        }
+      } catch (_) {}
+
+      // 3. Fetch live from Remotive Free Public API (Software/Management/Security)
+      try {
+        const remRes = await fetch("https://remotive.com");
+        if (remRes.ok) {
+          const remData = await remRes.json();
+          const relevantRem = (remData.jobs || []).filter(j => {
+            const loc = (j.candidate_required_location || "").toLowerCase();
+            const isEuFriendly = loc.includes("europe") || loc.includes("emea") || loc.includes("worldwide") || loc.includes("anywhere") || loc.includes("germany") || loc.includes("uk");
+            const combined = `${j.title} ${j.category || ""}`;
+            return isEuFriendly && ROLE_KEYWORDS.test(j.title) && DOMAIN_KEYWORDS.test(combined);
+          }).map(j => ({
+            title: j.title,
+            company: j.company_name,
+            country: "Remote",
+            city: j.candidate_required_location || "Remote (Europe)",
+            roleTrack: classifyRole(j.title),
+            domain: classifyDomain(`${j.title} ${j.description || ""}`),
+            source: "Remotive EU (Free API)",
+            posted: new Date(j.publication_date).toLocaleDateString(),
+            summary: (j.description || "").replace(/<\/?[^>]+(>|$)/g, "").slice(0, 175) + "...",
+            url: j.url
+          }));
+          merged = [...merged, ...relevantRem];
+          liveCount += relevantRem.length;
+        }
+      } catch (_) {}
+
+      // Deduplicate by title + company
+      const seen = new Set();
+      allJobs = merged.filter(job => {
+        const key = `${job.title.toLowerCase()}|${job.company.toLowerCase()}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+
+      badge.textContent = `Live: ${allJobs.length} Roles (0 API Keys Used)`;
+      meta.textContent = `Last synced: ${new Date().toLocaleTimeString()} • Sources: Malta Public Calls, EU Agencies, Arbeitnow Open EU API, Remotive Open API.`;
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      const country = document.getElementById("countryFilter").value;
+      const role = document.getElementById("roleFilter").value;
+      const domain = document.getElementById("domainFilter").value;
+      const search = document.getElementById("searchInput").value.toLowerCase();
+
+      const filtered = allJobs.filter(job => {
+        const matchCountry = country === "ALL" || job.country === country;
+        const matchRole = role === "ALL" || job.roleTrack === role;
+        const matchDomain = domain === "ALL" || job.domain === domain;
+        const matchSearch = !search || `${job.title} ${job.company} ${job.summary} ${job.city}`.toLowerCase().includes(search);
+        return matchCountry && matchRole && matchDomain && matchSearch;
+      });
+
+      document.getElementById("kpiTotal").textContent = filtered.length;
+      document.getElementById("kpiIdentity").textContent = filtered.filter(j => j.domain !== "Executive IT & GovTech").length;
+      document.getElementById("kpiCountries").textContent = new Set(filtered.map(j => j.country)).size;
+      document.getElementById("kpiExec").textContent = filtered.filter(j => /head|director|senior|vp|chief/i.test(j.title)).length;
+
+      const grid = document.getElementById("jobsGrid");
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-2 p-8 text-center rounded-xl bg-slate-900 border border-slate-800 text-slate-400">No vacancies match this exact filter combination. Select "All Europe & Remote EU" or clear your keyword search.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(job => `
+        <div class="p-5 rounded-xl bg-slate-900 border border-slate-800 hover:border-cyan-500/50 transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 text-xs mb-2">
+              <span class="px-2.5 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">${job.domain}</span>
+              <span class="text-slate-400">${job.city}</span>
+            </div>
+            <h3 class="text-lg font-semibold text-white">${job.title}</h3>
+            <p class="text-sm text-emerald-400 font-medium mt-0.5">${job.company}</p>
+            <p class="text-xs text-slate-300 mt-3 leading-relaxed">${job.summary}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
+            <div>
+              <span class="text-slate-400 block">${job.source}</span>
+              <span class="text-slate-500">${job.posted}</span>
+            </div>
+            <a href="${job.url}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-600 text-white font-medium transition">
+              Apply / View &rarr;
+            </a>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    loadAllFeeds();
+  </script>
+</body>
+</html>
