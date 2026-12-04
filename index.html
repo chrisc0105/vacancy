@@ -21,7 +21,6 @@
       --cyan-btn-hover: #06b6d4;
       --emerald: #34d399;
       --amber: #fbbf24;
-      --rose: #fb7185;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -32,39 +31,7 @@
       line-height: 1.5;
       min-height: 100vh;
     }
-    .hidden { display: none !important; }
 
-    /* Lock Screen */
-    .lock-wrapper {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem;
-      background: radial-gradient(circle at top, #132240 0%, #060913 65%);
-    }
-    .lock-card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 2.25rem;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
-    }
-    .lock-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      background: rgba(34, 211, 238, 0.1);
-      border: 1px solid rgba(34, 211, 238, 0.3);
-      color: var(--cyan);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 1.25rem;
-      font-size: 1.25rem;
-    }
     .eyebrow {
       font-size: 0.72rem;
       font-weight: 700;
@@ -73,10 +40,6 @@
       color: var(--cyan);
       display: block;
     }
-    .lock-card h1 { font-size: 1.45rem; margin-top: 0.35rem; color: #fff; }
-    .lock-card p { font-size: 0.875rem; color: var(--text-muted); margin-top: 0.5rem; }
-    .form-group { margin-top: 1.4rem; }
-    .form-group label { display: block; font-size: 0.78rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.45rem; }
     .input-field, .select-field {
       width: 100%;
       padding: 0.68rem 0.9rem;
@@ -89,21 +52,6 @@
       transition: border-color 0.15s;
     }
     .input-field:focus, .select-field:focus { border-color: var(--cyan); }
-    .btn-primary {
-      width: 100%;
-      margin-top: 1.1rem;
-      padding: 0.75rem 1rem;
-      background: linear-gradient(135deg, #0891b2, #2563eb);
-      color: #fff;
-      font-weight: 600;
-      font-size: 0.9rem;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: opacity 0.15s;
-    }
-    .btn-primary:hover { opacity: 0.92; }
-    .error-msg { color: var(--rose); font-size: 0.8rem; margin-top: 0.6rem; }
 
     /* Top Header */
     .topbar {
@@ -316,167 +264,107 @@
 </head>
 <body>
 
-  <!-- PASSWORD GATE -->
-  <div id="lockScreen" class="lock-wrapper">
-    <div class="lock-card">
-      <div class="lock-icon">&#128274;</div>
-      <span class="eyebrow">Private Intelligence Portal</span>
-      <h1>EU Identity &amp; IT Leadership</h1>
-      <p>Enter your access passcode to unlock European, Malta, and EU agency vacancy intelligence.</p>
-
-      <form onsubmit="unlockDashboard(event)">
-        <div class="form-group">
-          <label for="passInput">Access Passcode</label>
-          <input id="passInput" class="input-field" type="password" required placeholder="Enter passcode..." />
-        </div>
-        <p id="lockError" class="error-msg hidden">Incorrect passcode. Please try again.</p>
-        <button type="submit" class="btn-primary">Unlock Dashboard</button>
-      </form>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <span class="eyebrow">Executive Vacancy Radar &bull; EU &amp; Malta</span>
+        <h1>Digital Identity, GovTech &amp; IT Leadership</h1>
+      </div>
+      <div class="header-actions">
+        <span id="statusBadge" class="status-pill">Ready</span>
+        <button onclick="loadAllFeeds()" class="btn-sm btn-cyan">Sync Feeds</button>
+      </div>
     </div>
-  </div>
+  </header>
 
-  <!-- MAIN DASHBOARD -->
-  <div id="appShell" class="hidden">
-    <header class="topbar">
-      <div class="container topbar-inner">
-        <div>
-          <span class="eyebrow">Executive Vacancy Radar &bull; EU &amp; Malta</span>
-          <h1>Digital Identity, GovTech &amp; IT Leadership</h1>
-        </div>
-        <div class="header-actions">
-          <span id="statusBadge" class="status-pill">Ready</span>
-          <button onclick="loadAllFeeds()" class="btn-sm btn-cyan">Sync Feeds</button>
-          <button onclick="lockDashboard()" class="btn-sm">Lock</button>
-        </div>
+  <main class="container main-content">
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Filtered Vacancies</div>
+        <div id="kpiTotal" class="kpi-value">0</div>
+        <div class="kpi-sub">Matching current criteria</div>
       </div>
-    </header>
-
-    <main class="container main-content">
-      <!-- KPI Cards -->
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label">Filtered Vacancies</div>
-          <div id="kpiTotal" class="kpi-value">0</div>
-          <div class="kpi-sub">Matching current criteria</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Identity / eID / EUDI</div>
-          <div id="kpiIdentity" class="kpi-value text-cyan">0</div>
-          <div class="kpi-sub">Wallets, passports &amp; IAM</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Jurisdictions &amp; Agencies</div>
-          <div id="kpiCountries" class="kpi-value text-emerald">0</div>
-          <div class="kpi-sub">Member States &amp; EU bodies</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Saved Shortlist</div>
-          <div id="kpiSaved" class="kpi-value text-amber">0</div>
-          <div class="kpi-sub">Bookmarked in browser</div>
-        </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Identity / eID / EUDI</div>
+        <div id="kpiIdentity" class="kpi-value text-cyan">0</div>
+        <div class="kpi-sub">Wallets, passports &amp; IAM</div>
       </div>
-
-      <!-- Quick Focus Pills -->
-      <div class="pills-bar">
-        <span style="font-size: 0.78rem; color: var(--text-muted);">Quick Focus:</span>
-        <button onclick="quickCountry('ALL')" class="pill">All EU</button>
-        <button onclick="quickCountry('Malta')" class="pill">Malta</button>
-        <button onclick="quickCountry('Estonia (eu-LISA)')" class="pill">Estonia (eu-LISA)</button>
-        <button onclick="quickCountry('Greece (ENISA)')" class="pill">Greece (ENISA)</button>
-        <button onclick="quickCountry('Belgium')" class="pill">Brussels (EU)</button>
-        <button onclick="toggleSavedOnly()" id="savedToggleBtn" class="pill pill-amber">Show Shortlist Only</button>
+      <div class="kpi-card">
+        <div class="kpi-label">Jurisdictions &amp; Agencies</div>
+        <div id="kpiCountries" class="kpi-value text-emerald">0</div>
+        <div class="kpi-sub">Member States &amp; EU bodies</div>
       </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Saved Shortlist</div>
+        <div id="kpiSaved" class="kpi-value text-amber">0</div>
+        <div class="kpi-sub">Bookmarked in browser</div>
+      </div>
+    </div>
 
-      <!-- Filters -->
-      <div class="filter-panel">
-        <div>
-          <label for="countryFilter">Country / EU Agency</label>
-          <select id="countryFilter" class="select-field" onchange="renderDashboard()">
-            <option value="ALL">All Europe &amp; Remote EU</option>
-            <option value="Malta">Malta</option>
-            <option value="Estonia (eu-LISA)">Estonia (eu-LISA)</option>
-            <option value="Greece (ENISA)">Greece (ENISA)</option>
-            <option value="Belgium">Belgium (Brussels EU)</option>
-            <option value="Czechia">Czechia (EUSPA)</option>
-            <option value="Germany">Germany</option>
-            <option value="Netherlands">Netherlands</option>
-            <option value="France">France</option>
-            <option value="Remote">Remote (Europe)</option>
-          </select>
-        </div>
+    <!-- Quick Focus Pills -->
+    <div class="pills-bar">
+      <span style="font-size: 0.78rem; color: var(--text-muted);">Quick Focus:</span>
+      <button onclick="quickCountry('ALL')" class="pill">All EU</button>
+      <button onclick="quickCountry('Malta')" class="pill">Malta</button>
+      <button onclick="quickCountry('Estonia (eu-LISA)')" class="pill">Estonia (eu-LISA)</button>
+      <button onclick="quickCountry('Greece (ENISA)')" class="pill">Greece (ENISA)</button>
+      <button onclick="quickCountry('Belgium')" class="pill">Brussels (EU)</button>
+      <button onclick="toggleSavedOnly()" id="savedToggleBtn" class="pill pill-amber">Show Shortlist Only</button>
+    </div>
 
-        <div>
-          <label for="roleFilter">Leadership Track</label>
-          <select id="roleFilter" class="select-field" onchange="renderDashboard()">
-            <option value="ALL">All Leadership Tracks</option>
-            <option value="Head of IT">Head of IT / CIO / CTO</option>
-            <option value="Delivery & Operations">Head of Delivery / Operations</option>
-            <option value="Program & Project Management">Senior PM / Program Director</option>
-            <option value="Identity & Security">Identity &amp; Security Leadership</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="domainFilter">Domain Focus</label>
-          <select id="domainFilter" class="select-field" onchange="renderDashboard()">
-            <option value="ALL">All Relevant Domains</option>
-            <option value="EUDI Wallet & eIDAS">EUDI Wallet &amp; eIDAS 2.0</option>
-            <option value="Citizen ID & Passports">Citizen ID, eID &amp; Passports</option>
-            <option value="Identity Security & IAM">Identity Security &amp; IAM</option>
-            <option value="Executive IT & GovTech">Executive IT &amp; GovTech</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="searchInput">Keyword Search</label>
-          <input id="searchInput" class="input-field" oninput="renderDashboard()" type="text" placeholder="e.g. eIDAS, passport, wallet..." />
-        </div>
+    <!-- Filters -->
+    <div class="filter-panel">
+      <div>
+        <label for="countryFilter">Country / EU Agency</label>
+        <select id="countryFilter" class="select-field" onchange="renderDashboard()">
+          <option value="ALL">All Europe &amp; Remote EU</option>
+          <option value="Malta">Malta</option>
+          <option value="Estonia (eu-LISA)">Estonia (eu-LISA)</option>
+          <option value="Greece (ENISA)">Greece (ENISA)</option>
+          <option value="Belgium">Belgium (Brussels EU)</option>
+          <option value="Czechia">Czechia (EUSPA)</option>
+          <option value="Germany">Germany</option>
+          <option value="Netherlands">Netherlands</option>
+          <option value="France">France</option>
+          <option value="Remote">Remote (Europe)</option>
+        </select>
       </div>
 
-      <div id="feedMeta" class="feed-meta"></div>
-      <div id="jobsGrid" class="jobs-grid"></div>
-    </main>
-  </div>
+      <div>
+        <label for="roleFilter">Leadership Track</label>
+        <select id="roleFilter" class="select-field" onchange="renderDashboard()">
+          <option value="ALL">All Leadership Tracks</option>
+          <option value="Head of IT">Head of IT / CIO / CTO</option>
+          <option value="Delivery & Operations">Head of Delivery / Operations</option>
+          <option value="Program & Project Management">Senior PM / Program Director</option>
+          <option value="Identity & Security">Identity &amp; Security Leadership</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="domainFilter">Domain Focus</label>
+        <select id="domainFilter" class="select-field" onchange="renderDashboard()">
+          <option value="ALL">All Relevant Domains</option>
+          <option value="EUDI Wallet & eIDAS">EUDI Wallet &amp; eIDAS 2.0</option>
+          <option value="Citizen ID & Passports">Citizen ID, eID &amp; Passports</option>
+          <option value="Identity Security & IAM">Identity Security &amp; IAM</option>
+          <option value="Executive IT & GovTech">Executive IT &amp; GovTech</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="searchInput">Keyword Search</label>
+        <input id="searchInput" class="input-field" oninput="renderDashboard()" type="text" placeholder="e.g. eIDAS, passport, wallet..." />
+      </div>
+    </div>
+
+    <div id="feedMeta" class="feed-meta"></div>
+    <div id="jobsGrid" class="jobs-grid"></div>
+  </main>
 
   <script>
-    // Default passcode: MaltaEU2026! (SHA-256 hash below)
-    const PASSWORD_HASH = "e623f41a2b6114c21596a35e9d96f0e4f06f3e4f9393c43479a5cf26d27a723d";
-    const AUTH_KEY = "eu_radar_unlocked_v1";
     const SAVED_KEY = "eu_radar_shortlist_v1";
-
-    async function sha256(text) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
-    }
-
-    async function unlockDashboard(e) {
-      e.preventDefault();
-      const input = document.getElementById("passInput").value;
-      const hash = await sha256(input);
-      if (hash === PASSWORD_HASH) {
-        sessionStorage.setItem(AUTH_KEY, "true");
-        showApp();
-      } else {
-        document.getElementById("lockError").classList.remove("hidden");
-      }
-    }
-
-    function lockDashboard() {
-      sessionStorage.removeItem(AUTH_KEY);
-      document.getElementById("appShell").classList.add("hidden");
-      document.getElementById("lockScreen").classList.remove("hidden");
-      document.getElementById("passInput").value = "";
-    }
-
-    function showApp() {
-      document.getElementById("lockScreen").classList.add("hidden");
-      document.getElementById("appShell").classList.remove("hidden");
-      loadAllFeeds();
-    }
-
-    if (sessionStorage.getItem(AUTH_KEY) === "true") {
-      showApp();
-    }
 
     const BASELINE_EU_ROLES = [
       {
@@ -693,6 +581,8 @@
         </article>
       `}).join("");
     }
+
+    loadAllFeeds();
   </script>
 </body>
 </html>
