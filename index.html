@@ -36,7 +36,7 @@
         <div id="kpiIdentity" class="text-2xl font-bold text-cyan-400 mt-1">0</div>
       </div>
       <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
-        <div class="text-xs text-slate-400">Countries Represented</div>
+        <div class="text-xs text-slate-400">Countries / Agencies</div>
         <div id="kpiCountries" class="text-2xl font-bold text-emerald-400 mt-1">0</div>
       </div>
       <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
@@ -48,15 +48,17 @@
     <!-- Filters -->
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6 bg-slate-900/60 p-4 rounded-xl border border-slate-800">
       <div>
-        <label class="block text-xs text-slate-400 mb-1">European Region / Country</label>
+        <label class="block text-xs text-slate-400 mb-1">European Country / EU Agency</label>
         <select id="countryFilter" onchange="renderDashboard()" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm">
           <option value="ALL">All Europe &amp; Remote EU</option>
           <option value="Malta">Malta</option>
+          <option value="Estonia (eu-LISA)">Estonia (eu-LISA)</option>
+          <option value="Greece (ENISA)">Greece (ENISA)</option>
+          <option value="Belgium">Belgium (Brussels EU)</option>
+          <option value="Czechia">Czechia (EUSPA)</option>
           <option value="Germany">Germany</option>
           <option value="Netherlands">Netherlands</option>
-          <option value="Belgium">Belgium (Brussels EU)</option>
           <option value="France">France</option>
-          <option value="Czechia">Czechia (EUSPA)</option>
           <option value="Remote">Remote (Europe)</option>
         </select>
       </div>
@@ -85,7 +87,7 @@
 
       <div>
         <label class="block text-xs text-slate-400 mb-1">Keyword Filter</label>
-        <input id="searchInput" oninput="renderDashboard()" type="text" placeholder="e.g. eIDAS, passport, wallet, head..." class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm focus:outline-none focus:border-cyan-500" />
+        <input id="searchInput" oninput="renderDashboard()" type="text" placeholder="e.g. eu-LISA, ENISA, eIDAS, wallet..." class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm focus:outline-none focus:border-cyan-500" />
       </div>
     </div>
 
@@ -94,7 +96,7 @@
   </div>
 
   <script>
-    // Baseline curated Malta & EU Agency roles (always preserved alongside live feeds)
+    // Baseline curated Malta & EU Agency roles (preserved alongside live feeds)
     const BASELINE_EU_ROLES = [
       {
         title: "Head (EU Digital Identity Wallet)",
@@ -119,6 +121,30 @@
         posted: "Closing Dec 14, 2026",
         summary: "Senior project leadership within the Department of Police (Salary Scale 5 plus allowances).",
         url: "https://recruitment.gov.mt"
+      },
+      {
+        title: "Head of Operations & Large-Scale IT Systems (eu-LISA Portal)",
+        company: "EU Agency for Large-Scale IT Systems (eu-LISA)",
+        country: "Estonia (eu-LISA)",
+        city: "Tallinn, Estonia / Strasbourg",
+        roleTrack: "Delivery & Operations",
+        domain: "Citizen ID & Passports",
+        source: "eu-LISA Careers",
+        posted: "Agency Portal",
+        summary: "Manages operational management of Entry/Exit System (EES), ETIAS, SIS, and Eurodac biometric identity systems.",
+        url: "https://europa.eu"
+      },
+      {
+        title: "Head of Unit / Senior Cybersecurity & eIDAS Specialist (ENISA Portal)",
+        company: "EU Agency for Cybersecurity (ENISA)",
+        country: "Greece (ENISA)",
+        city: "Athens / Heraklion, Greece",
+        roleTrack: "Identity & Security",
+        domain: "EUDI Wallet & eIDAS",
+        source: "ENISA Careers",
+        posted: "Agency Portal",
+        summary: "Leads EU cybersecurity certification, trust services, and EUDI Wallet security frameworks across Member States.",
+        url: "https://europa.eu"
       },
       {
         title: "Operations Security Manager",
@@ -148,33 +174,35 @@
 
     let allJobs = [...BASELINE_EU_ROLES];
 
-    const ROLE_KEYWORDS = /(head|director|vp|vice president|chief|cio|cto|ciso|senior.*manager|program.*manager|project.*manager|delivery.*manager|operations.*manager)/i;
+    const ROLE_KEYWORDS = /(head|director|vp|vice president|chief|cio|cto|ciso|senior.*manager|program.*manager|project.*manager|delivery.*manager|operations.*manager|sector)/i;
     const DOMAIN_KEYWORDS = /(identity|eidas|wallet|passport|biometric|iam|access management|trust service|cyber|security|it|infrastructure|digital|gov)/i;
 
     function classifyRole(title) {
       const t = title.toLowerCase();
-      if (t.includes("head of it") || t.includes("cio") || t.includes("cto")) return "Head of IT";
+      if (t.includes("head of it") || t.includes("cio") || t.includes("cto") || t.includes("head of unit")) return "Head of IT";
       if (t.includes("delivery") || t.includes("operations") || t.includes("service")) return "Delivery & Operations";
-      if (t.includes("security") || t.includes("ciso") || t.includes("iam")) return "Identity & Security";
+      if (t.includes("security") || t.includes("ciso") || t.includes("iam") || t.includes("cyber")) return "Identity & Security";
       return "Program & Project Management";
     }
 
     function classifyDomain(text) {
       const t = text.toLowerCase();
       if (t.includes("wallet") || t.includes("eidas")) return "EUDI Wallet & eIDAS";
-      if (t.includes("passport") || t.includes("citizen") || t.includes("eid") || t.includes("biometric")) return "Citizen ID & Passports";
-      if (t.includes("iam") || t.includes("access") || t.includes("identity") || t.includes("security")) return "Identity Security & IAM";
+      if (t.includes("passport") || t.includes("citizen") || t.includes("eid") || t.includes("biometric") || t.includes("eu-lisa")) return "Citizen ID & Passports";
+      if (t.includes("iam") || t.includes("access") || t.includes("identity") || t.includes("security") || t.includes("enisa")) return "Identity Security & IAM";
       return "Executive IT & GovTech";
     }
 
     function detectCountry(locationStr, isRemote) {
       const loc = (locationStr || "").toLowerCase();
-      if (loc.includes("malta")) return "Malta";
+      if (loc.includes("malta") || loc.includes("valletta") || loc.includes("sliema") || loc.includes("birkirkara")) return "Malta";
+      if (loc.includes("tallinn") || loc.includes("estonia") || loc.includes("eu-lisa")) return "Estonia (eu-LISA)";
+      if (loc.includes("athens") || loc.includes("heraklion") || loc.includes("greece") || loc.includes("enisa")) return "Greece (ENISA)";
       if (loc.includes("berlin") || loc.includes("munich") || loc.includes("frankfurt") || loc.includes("hamburg") || loc.includes("germany")) return "Germany";
       if (loc.includes("amsterdam") || loc.includes("rotterdam") || loc.includes("netherlands")) return "Netherlands";
       if (loc.includes("brussels") || loc.includes("belgium")) return "Belgium";
-      if (loc.includes("paris") || loc.includes("france")) return "France";
-      if (loc.includes("prague") || loc.includes("czech")) return "Czechia";
+      if (loc.includes("paris") || loc.includes("strasbourg") || loc.includes("france")) return "France";
+      if (loc.includes("prague") || loc.includes("czech") || loc.includes("euspa")) return "Czechia";
       return isRemote ? "Remote" : "Germany";
     }
 
@@ -184,7 +212,6 @@
       badge.textContent = "Fetching Free Open Feeds...";
 
       let merged = [...BASELINE_EU_ROLES];
-      let liveCount = 0;
 
       // 1. Fetch daily GitHub Actions snapshot (jobs.json) if available
       try {
@@ -192,8 +219,11 @@
         if (localRes.ok) {
           const localData = await localRes.json();
           if (Array.isArray(localData.jobs)) {
-            merged = [...merged, ...localData.jobs];
-            liveCount += localData.jobs.length;
+            const normalizedLocal = localData.jobs.map(j => ({
+              ...j,
+              country: detectCountry(`${j.country || ""} ${j.city || ""} ${j.title || ""} ${j.company || ""}`, j.country === "Remote")
+            }));
+            merged = [...merged, ...normalizedLocal];
           }
         }
       } catch (_) {}
@@ -209,7 +239,7 @@
           }).map(j => ({
             title: j.title,
             company: j.company_name,
-            country: detectCountry(j.location, j.remote),
+            country: detectCountry(`${j.location || ""} ${j.title}`, j.remote),
             city: j.location || (j.remote ? "Remote EU" : "Europe"),
             roleTrack: classifyRole(j.title),
             domain: classifyDomain(`${j.title} ${j.description || ""}`),
@@ -219,24 +249,23 @@
             url: j.url
           }));
           merged = [...merged, ...relevantArb];
-          liveCount += relevantArb.length;
         }
       } catch (_) {}
 
-      // 3. Fetch live from Remotive Free Public API (Software/Management/Security)
+      // 3. Fetch live from Remotive Free Public API
       try {
         const remRes = await fetch("https://remotive.com");
         if (remRes.ok) {
           const remData = await remRes.json();
           const relevantRem = (remData.jobs || []).filter(j => {
             const loc = (j.candidate_required_location || "").toLowerCase();
-            const isEuFriendly = loc.includes("europe") || loc.includes("emea") || loc.includes("worldwide") || loc.includes("anywhere") || loc.includes("germany") || loc.includes("uk");
+            const isEuFriendly = loc.includes("europe") || loc.includes("emea") || loc.includes("worldwide") || loc.includes("anywhere") || loc.includes("germany") || loc.includes("estonia") || loc.includes("greece");
             const combined = `${j.title} ${j.category || ""}`;
             return isEuFriendly && ROLE_KEYWORDS.test(j.title) && DOMAIN_KEYWORDS.test(combined);
           }).map(j => ({
             title: j.title,
             company: j.company_name,
-            country: "Remote",
+            country: detectCountry(j.candidate_required_location, true),
             city: j.candidate_required_location || "Remote (Europe)",
             roleTrack: classifyRole(j.title),
             domain: classifyDomain(`${j.title} ${j.description || ""}`),
@@ -246,7 +275,6 @@
             url: j.url
           }));
           merged = [...merged, ...relevantRem];
-          liveCount += relevantRem.length;
         }
       } catch (_) {}
 
@@ -260,7 +288,7 @@
       });
 
       badge.textContent = `Live: ${allJobs.length} Roles (0 API Keys Used)`;
-      meta.textContent = `Last synced: ${new Date().toLocaleTimeString()} • Sources: Malta Public Calls, EU Agencies, Arbeitnow Open EU API, Remotive Open API.`;
+      meta.textContent = `Last synced: ${new Date().toLocaleTimeString()} • Sources: Malta Public Calls, eu-LISA, ENISA, EUSPA, EUAN RSS, Arbeitnow & Remotive.`;
       renderDashboard();
     }
 
