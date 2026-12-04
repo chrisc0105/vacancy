@@ -3,102 +3,206 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EU Identity & Executive Vacancy Tracker (100% Free Live Feed)</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Executive EU Identity & IT Leadership Portal</title>
   <script src="https://tailwindcss.com"></script>
+  <style>
+    @import url('https://googleapis.com');
+    body { font-family: 'Inter', sans-serif; }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
-  <div class="max-w-7xl mx-auto px-4 py-8">
-    <!-- Header -->
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-800 pb-6">
-      <div>
-        <span class="text-xs font-semibold uppercase tracking-wider text-cyan-400">Zero-Cost Automated Intelligence</span>
-        <h1 class="text-2xl md:text-3xl font-bold mt-1">EU Identity & IT Leadership Vacancy Dashboard</h1>
-        <p class="text-slate-400 text-sm mt-1">Senior PM, Head of IT, Head of Delivery/Ops &bull; EUDI Wallet, eID, Passports &amp; IAM</p>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- PASSWORD GATE -->
+  <div id="lockScreen" class="min-h-screen flex items-center justify-center px-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-black">
+    <div class="w-full max-w-md p-8 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-2xl backdrop-blur">
+      <div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-5">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+        </svg>
       </div>
-      <div class="flex items-center gap-3">
-        <span id="statusBadge" class="px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
-          Syncing Free EU Feeds...
-        </span>
-        <button onclick="loadAllFeeds()" class="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-sm font-medium transition">
-          Refresh Now
+      <span class="text-xs font-semibold uppercase tracking-widest text-cyan-400">Private Intelligence Portal</span>
+      <h1 class="text-2xl font-bold text-white mt-1">EU Identity &amp; IT Leadership</h1>
+      <p class="text-sm text-slate-400 mt-2">Enter your access passcode to unlock live European, Malta, and EU agency vacancy intelligence.</p>
+
+      <form onsubmit="unlockDashboard(event)" class="mt-6 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Access Passcode</label>
+          <input id="passInput" type="password" required placeholder="Enter passcode..."
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500" />
+        </div>
+        <p id="lockError" class="hidden text-xs text-rose-400">Incorrect passcode. Please try again.</p>
+        <button type="submit"
+          class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-semibold text-sm shadow-lg shadow-cyan-950/50 transition">
+          Unlock Dashboard
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN DASHBOARD (HIDDEN UNTIL UNLOCKED) -->
+  <div id="appShell" class="hidden">
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-20 bg-slate-950/85 backdrop-blur border-b border-slate-800/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-xs font-semibold uppercase tracking-wider text-cyan-400">Executive Vacancy Radar &bull; EU &amp; Malta</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold text-white mt-0.5">Digital Identity, GovTech &amp; IT Leadership</h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span id="statusBadge" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-300 border border-slate-800">
+            Initializing...
+          </span>
+          <button onclick="loadAllFeeds()" class="px-3.5 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition">
+            Sync Feeds
+          </button>
+          <button onclick="lockDashboard()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 text-xs font-medium transition">
+            Lock
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <!-- KPI Summary Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800/90 shadow-sm">
+          <div class="text-xs font-medium text-slate-400">Filtered Vacancies</div>
+          <div id="kpiTotal" class="text-3xl font-bold text-white mt-1.5">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">Matching current criteria</div>
+        </div>
+        <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800/90 shadow-sm">
+          <div class="text-xs font-medium text-slate-400">Identity / eID / EUDI</div>
+          <div id="kpiIdentity" class="text-3xl font-bold text-cyan-400 mt-1.5">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">Wallets, passports &amp; IAM</div>
+        </div>
+        <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800/90 shadow-sm">
+          <div class="text-xs font-medium text-slate-400">Jurisdictions &amp; Agencies</div>
+          <div id="kpiCountries" class="text-3xl font-bold text-emerald-400 mt-1.5">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">Member States &amp; EU bodies</div>
+        </div>
+        <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800/90 shadow-sm">
+          <div class="text-xs font-medium text-slate-400">Saved Shortlist</div>
+          <div id="kpiSaved" class="text-3xl font-bold text-amber-400 mt-1.5">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">Bookmarked in browser</div>
+        </div>
+      </div>
+
+      <!-- Quick Priority Pills -->
+      <div class="flex flex-wrap items-center gap-2 mt-6">
+        <span class="text-xs text-slate-400 mr-1">Quick Focus:</span>
+        <button onclick="quickCountry('ALL')" class="px-3 py-1 rounded-full text-xs font-medium bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition">All EU</button>
+        <button onclick="quickCountry('Malta')" class="px-3 py-1 rounded-full text-xs font-medium bg-slate-900 hover:bg-cyan-950 border border-slate-700 hover:border-cyan-500/50 text-cyan-300 transition">Malta</button>
+        <button onclick="quickCountry('Estonia (eu-LISA)')" class="px-3 py-1 rounded-full text-xs font-medium bg-slate-900 hover:bg-cyan-950 border border-slate-700 hover:border-cyan-500/50 text-cyan-300 transition">Estonia (eu-LISA)</button>
+        <button onclick="quickCountry('Greece (ENISA)')" class="px-3 py-1 rounded-full text-xs font-medium bg-slate-900 hover:bg-cyan-950 border border-slate-700 hover:border-cyan-500/50 text-cyan-300 transition">Greece (ENISA)</button>
+        <button onclick="quickCountry('Belgium')" class="px-3 py-1 rounded-full text-xs font-medium bg-slate-900 hover:bg-cyan-950 border border-slate-700 hover:border-cyan-500/50 text-cyan-300 transition">Brussels (EU)</button>
+        <button onclick="toggleSavedOnly()" id="savedToggleBtn" class="ml-auto px-3.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 transition">
+          Show Shortlist Only
         </button>
       </div>
-    </div>
 
-    <!-- KPI Cards -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
-      <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
-        <div class="text-xs text-slate-400">Matching Vacancies</div>
-        <div id="kpiTotal" class="text-2xl font-bold mt-1">0</div>
-      </div>
-      <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
-        <div class="text-xs text-slate-400">Identity / eID / Security</div>
-        <div id="kpiIdentity" class="text-2xl font-bold text-cyan-400 mt-1">0</div>
-      </div>
-      <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
-        <div class="text-xs text-slate-400">Countries / Agencies</div>
-        <div id="kpiCountries" class="text-2xl font-bold text-emerald-400 mt-1">0</div>
-      </div>
-      <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
-        <div class="text-xs text-slate-400">Head / Director / Senior</div>
-        <div id="kpiExec" class="text-2xl font-bold text-purple-400 mt-1">0</div>
-      </div>
-    </div>
+      <!-- Main Filter Bar -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4 p-5 rounded-2xl bg-slate-900/70 border border-slate-800">
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1.5">Country / EU Agency</label>
+          <select id="countryFilter" onchange="renderDashboard()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-cyan-500">
+            <option value="ALL">All Europe &amp; Remote EU</option>
+            <option value="Malta">Malta</option>
+            <option value="Estonia (eu-LISA)">Estonia (eu-LISA)</option>
+            <option value="Greece (ENISA)">Greece (ENISA)</option>
+            <option value="Belgium">Belgium (Brussels EU)</option>
+            <option value="Czechia">Czechia (EUSPA)</option>
+            <option value="Germany">Germany</option>
+            <option value="Netherlands">Netherlands</option>
+            <option value="France">France</option>
+            <option value="Remote">Remote (Europe)</option>
+          </select>
+        </div>
 
-    <!-- Filters -->
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6 bg-slate-900/60 p-4 rounded-xl border border-slate-800">
-      <div>
-        <label class="block text-xs text-slate-400 mb-1">European Country / EU Agency</label>
-        <select id="countryFilter" onchange="renderDashboard()" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm">
-          <option value="ALL">All Europe &amp; Remote EU</option>
-          <option value="Malta">Malta</option>
-          <option value="Estonia (eu-LISA)">Estonia (eu-LISA)</option>
-          <option value="Greece (ENISA)">Greece (ENISA)</option>
-          <option value="Belgium">Belgium (Brussels EU)</option>
-          <option value="Czechia">Czechia (EUSPA)</option>
-          <option value="Germany">Germany</option>
-          <option value="Netherlands">Netherlands</option>
-          <option value="France">France</option>
-          <option value="Remote">Remote (Europe)</option>
-        </select>
-      </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1.5">Leadership Track</label>
+          <select id="roleFilter" onchange="renderDashboard()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-cyan-500">
+            <option value="ALL">All Leadership Tracks</option>
+            <option value="Head of IT">Head of IT / CIO / CTO</option>
+            <option value="Delivery & Operations">Head of Delivery / Operations</option>
+            <option value="Program & Project Management">Senior PM / Program Director</option>
+            <option value="Identity & Security">Identity &amp; Security Leadership</option>
+          </select>
+        </div>
 
-      <div>
-        <label class="block text-xs text-slate-400 mb-1">Leadership Track</label>
-        <select id="roleFilter" onchange="renderDashboard()" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm">
-          <option value="ALL">All Leadership Tracks</option>
-          <option value="Head of IT">Head of IT / CIO / CTO</option>
-          <option value="Delivery & Operations">Head of Delivery / Operations</option>
-          <option value="Program & Project Management">Senior PM / Program Director</option>
-          <option value="Identity & Security">Identity &amp; Security Leadership</option>
-        </select>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1.5">Domain Focus</label>
+          <select id="domainFilter" onchange="renderDashboard()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-cyan-500">
+            <option value="ALL">All Relevant Domains</option>
+            <option value="EUDI Wallet & eIDAS">EUDI Wallet &amp; eIDAS 2.0</option>
+            <option value="Citizen ID & Passports">Citizen ID, eID &amp; Passports</option>
+            <option value="Identity Security & IAM">Identity Security &amp; IAM</option>
+            <option value="Executive IT & GovTech">Executive IT &amp; GovTech</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1.5">Keyword Search</label>
+          <input id="searchInput" oninput="renderDashboard()" type="text" placeholder="e.g. eIDAS, passport, wallet..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+        </div>
       </div>
 
-      <div>
-        <label class="block text-xs text-slate-400 mb-1">Domain Focus</label>
-        <select id="domainFilter" onchange="renderDashboard()" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm">
-          <option value="ALL">All Relevant Domains</option>
-          <option value="EUDI Wallet & eIDAS">EUDI Wallet &amp; eIDAS 2.0</option>
-          <option value="Citizen ID & Passports">Citizen ID, eID &amp; Passports</option>
-          <option value="Identity Security & IAM">Identity Security &amp; IAM</option>
-          <option value="Executive IT & GovTech">Executive IT &amp; GovTech</option>
-        </select>
-      </div>
+      <div id="feedMeta" class="text-xs text-slate-400 mt-4"></div>
 
-      <div>
-        <label class="block text-xs text-slate-400 mb-1">Keyword Filter</label>
-        <input id="searchInput" oninput="renderDashboard()" type="text" placeholder="e.g. eu-LISA, ENISA, eIDAS, wallet..." class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm focus:outline-none focus:border-cyan-500" />
-      </div>
-    </div>
-
-    <div id="feedMeta" class="text-xs text-slate-400 mt-4"></div>
-    <div id="jobsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4"></div>
+      <!-- Vacancy Cards Grid -->
+      <div id="jobsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-4"></div>
+    </main>
   </div>
 
   <script>
-    // Baseline curated Malta & EU Agency roles (preserved alongside live feeds)
+    // Default passcode: MaltaEU2026! (SHA-256 hash below)
+    const PASSWORD_HASH = "e623f41a2b6114c21596a35e9d96f0e4f06f3e4f9393c43479a5cf26d27a723d";
+    const AUTH_KEY = "eu_radar_unlocked_v1";
+    const SAVED_KEY = "eu_radar_shortlist_v1";
+
+    async function sha256(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function unlockDashboard(e) {
+      e.preventDefault();
+      const input = document.getElementById("passInput").value;
+      const hash = await sha256(input);
+      if (hash === PASSWORD_HASH) {
+        sessionStorage.setItem(AUTH_KEY, "true");
+        showApp();
+      } else {
+        document.getElementById("lockError").classList.remove("hidden");
+      }
+    }
+
+    function lockDashboard() {
+      sessionStorage.removeItem(AUTH_KEY);
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("lockScreen").classList.remove("hidden");
+      document.getElementById("passInput").value = "";
+    }
+
+    function showApp() {
+      document.getElementById("lockScreen").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+      loadAllFeeds();
+    }
+
+    // Check active session on page load
+    if (sessionStorage.getItem(AUTH_KEY) === "true") {
+      showApp();
+    }
+
     const BASELINE_EU_ROLES = [
       {
+        id: "mdia-eudi-head",
         title: "Head (EU Digital Identity Wallet)",
         company: "Malta Digital Innovation Authority (MDIA)",
         country: "Malta",
@@ -111,6 +215,7 @@
         url: "https://jobhound.mt"
       },
       {
+        id: "mhas-senior-pm",
         title: "Senior Manager (Project Management)",
         company: "Ministry for Home Affairs and Security",
         country: "Malta",
@@ -123,7 +228,8 @@
         url: "https://recruitment.gov.mt"
       },
       {
-        title: "Head of Operations & Large-Scale IT Systems (eu-LISA Portal)",
+        id: "eulisa-ops-head",
+        title: "Head of Operations & Large-Scale IT Systems",
         company: "EU Agency for Large-Scale IT Systems (eu-LISA)",
         country: "Estonia (eu-LISA)",
         city: "Tallinn, Estonia / Strasbourg",
@@ -131,11 +237,12 @@
         domain: "Citizen ID & Passports",
         source: "eu-LISA Careers",
         posted: "Agency Portal",
-        summary: "Manages operational management of Entry/Exit System (EES), ETIAS, SIS, and Eurodac biometric identity systems.",
+        summary: "Manages operational delivery of Entry/Exit System (EES), ETIAS, SIS, and Eurodac biometric citizen identity systems.",
         url: "https://europa.eu"
       },
       {
-        title: "Head of Unit / Senior Cybersecurity & eIDAS Specialist (ENISA Portal)",
+        id: "enisa-eidas-lead",
+        title: "Head of Unit / Senior Cybersecurity & eIDAS Specialist",
         company: "EU Agency for Cybersecurity (ENISA)",
         country: "Greece (ENISA)",
         city: "Athens / Heraklion, Greece",
@@ -147,6 +254,7 @@
         url: "https://europa.eu"
       },
       {
+        id: "euspa-sec-mgr",
         title: "Operations Security Manager",
         company: "EU Agency for the Space Programme (EUSPA)",
         country: "Czechia",
@@ -159,6 +267,7 @@
         url: "https://europa.eu"
       },
       {
+        id: "leovegas-iam-ops",
         title: "Service Operations Manager (IAM)",
         company: "LeoVegas Group",
         country: "Malta",
@@ -173,6 +282,33 @@
     ];
 
     let allJobs = [...BASELINE_EU_ROLES];
+    let savedOnly = false;
+
+    function getSavedIds() {
+      try { return new Set(JSON.parse(localStorage.getItem(SAVED_KEY) || "[]")); }
+      catch { return new Set(); }
+    }
+
+    function toggleSave(id) {
+      const saved = getSavedIds();
+      if (saved.has(id)) saved.delete(id);
+      else saved.add(id);
+      localStorage.setItem(SAVED_KEY, JSON.stringify([...saved]));
+      renderDashboard();
+    }
+
+    function toggleSavedOnly() {
+      savedOnly = !savedOnly;
+      const btn = document.getElementById("savedToggleBtn");
+      btn.textContent = savedOnly ? "Showing Shortlist (Click for All)" : "Show Shortlist Only";
+      btn.classList.toggle("bg-amber-500/30", savedOnly);
+      renderDashboard();
+    }
+
+    function quickCountry(val) {
+      document.getElementById("countryFilter").value = val;
+      renderDashboard();
+    }
 
     const ROLE_KEYWORDS = /(head|director|vp|vice president|chief|cio|cto|ciso|senior.*manager|program.*manager|project.*manager|delivery.*manager|operations.*manager|sector)/i;
     const DOMAIN_KEYWORDS = /(identity|eidas|wallet|passport|biometric|iam|access management|trust service|cyber|security|it|infrastructure|digital|gov)/i;
@@ -209,26 +345,26 @@
     async function loadAllFeeds() {
       const badge = document.getElementById("statusBadge");
       const meta = document.getElementById("feedMeta");
-      badge.textContent = "Fetching Free Open Feeds...";
+      badge.textContent = "Syncing EU Feeds...";
 
       let merged = [...BASELINE_EU_ROLES];
 
-      // 1. Fetch daily GitHub Actions snapshot (jobs.json) if available
       try {
         const localRes = await fetch("./jobs.json?t=" + Date.now());
         if (localRes.ok) {
           const localData = await localRes.json();
           if (Array.isArray(localData.jobs)) {
-            const normalizedLocal = localData.jobs.map(j => ({
-              ...j,
-              country: detectCountry(`${j.country || ""} ${j.city || ""} ${j.title || ""} ${j.company || ""}`, j.country === "Remote")
-            }));
-            merged = [...merged, ...normalizedLocal];
+            localData.jobs.forEach((j, idx) => {
+              merged.push({
+                ...j,
+                id: j.id || `gh-${idx}-${j.title.slice(0, 12)}`,
+                country: detectCountry(`${j.country || ""} ${j.city || ""} ${j.title || ""} ${j.company || ""}`, j.country === "Remote")
+              });
+            });
           }
         }
       } catch (_) {}
 
-      // 2. Fetch live from Arbeitnow Free Public EU Job Board API (No API key required)
       try {
         const arbRes = await fetch("https://arbeitnow.com");
         if (arbRes.ok) {
@@ -237,48 +373,48 @@
             const combined = `${j.title} ${(j.tags || []).join(" ")} ${j.description || ""}`;
             return ROLE_KEYWORDS.test(j.title) && DOMAIN_KEYWORDS.test(combined);
           }).map(j => ({
+            id: `arb-${j.slug || j.title.slice(0, 15)}`,
             title: j.title,
             company: j.company_name,
             country: detectCountry(`${j.location || ""} ${j.title}`, j.remote),
             city: j.location || (j.remote ? "Remote EU" : "Europe"),
             roleTrack: classifyRole(j.title),
             domain: classifyDomain(`${j.title} ${j.description || ""}`),
-            source: "Arbeitnow EU (Free API)",
+            source: "Arbeitnow EU",
             posted: new Date(j.created_at * 1000).toLocaleDateString(),
-            summary: (j.description || "").replace(/<\/?[^>]+(>|$)/g, "").slice(0, 175) + "...",
+            summary: (j.description || "").replace(/<\/?[^>]+(>|$)/g, "").slice(0, 185) + "...",
             url: j.url
           }));
           merged = [...merged, ...relevantArb];
         }
       } catch (_) {}
 
-      // 3. Fetch live from Remotive Free Public API
       try {
         const remRes = await fetch("https://remotive.com");
         if (remRes.ok) {
           const remData = await remRes.json();
           const relevantRem = (remData.jobs || []).filter(j => {
             const loc = (j.candidate_required_location || "").toLowerCase();
-            const isEuFriendly = loc.includes("europe") || loc.includes("emea") || loc.includes("worldwide") || loc.includes("anywhere") || loc.includes("germany") || loc.includes("estonia") || loc.includes("greece");
+            const isEuFriendly = loc.includes("europe") || loc.includes("emea") || loc.includes("worldwide") || loc.includes("anywhere") || loc.includes("germany");
             const combined = `${j.title} ${j.category || ""}`;
             return isEuFriendly && ROLE_KEYWORDS.test(j.title) && DOMAIN_KEYWORDS.test(combined);
           }).map(j => ({
+            id: `rem-${j.id}`,
             title: j.title,
             company: j.company_name,
             country: detectCountry(j.candidate_required_location, true),
             city: j.candidate_required_location || "Remote (Europe)",
             roleTrack: classifyRole(j.title),
             domain: classifyDomain(`${j.title} ${j.description || ""}`),
-            source: "Remotive EU (Free API)",
+            source: "Remotive EU",
             posted: new Date(j.publication_date).toLocaleDateString(),
-            summary: (j.description || "").replace(/<\/?[^>]+(>|$)/g, "").slice(0, 175) + "...",
+            summary: (j.description || "").replace(/<\/?[^>]+(>|$)/g, "").slice(0, 185) + "...",
             url: j.url
           }));
           merged = [...merged, ...relevantRem];
         }
       } catch (_) {}
 
-      // Deduplicate by title + company
       const seen = new Set();
       allJobs = merged.filter(job => {
         const key = `${job.title.toLowerCase()}|${job.company.toLowerCase()}`;
@@ -287,8 +423,8 @@
         return true;
       });
 
-      badge.textContent = `Live: ${allJobs.length} Roles (0 API Keys Used)`;
-      meta.textContent = `Last synced: ${new Date().toLocaleTimeString()} • Sources: Malta Public Calls, eu-LISA, ENISA, EUSPA, EUAN RSS, Arbeitnow & Remotive.`;
+      badge.textContent = `${allJobs.length} Roles Active`;
+      meta.textContent = `Last synced at ${new Date().toLocaleTimeString()} • Sources: Malta Public Sector, eu-LISA, ENISA, EUSPA, EUAN RSS, Arbeitnow & Remotive.`;
       renderDashboard();
     }
 
@@ -297,51 +433,68 @@
       const role = document.getElementById("roleFilter").value;
       const domain = document.getElementById("domainFilter").value;
       const search = document.getElementById("searchInput").value.toLowerCase();
+      const savedIds = getSavedIds();
 
       const filtered = allJobs.filter(job => {
+        const matchSaved = !savedOnly || savedIds.has(job.id);
         const matchCountry = country === "ALL" || job.country === country;
         const matchRole = role === "ALL" || job.roleTrack === role;
         const matchDomain = domain === "ALL" || job.domain === domain;
         const matchSearch = !search || `${job.title} ${job.company} ${job.summary} ${job.city}`.toLowerCase().includes(search);
-        return matchCountry && matchRole && matchDomain && matchSearch;
+        return matchSaved && matchCountry && matchRole && matchDomain && matchSearch;
       });
 
       document.getElementById("kpiTotal").textContent = filtered.length;
       document.getElementById("kpiIdentity").textContent = filtered.filter(j => j.domain !== "Executive IT & GovTech").length;
       document.getElementById("kpiCountries").textContent = new Set(filtered.map(j => j.country)).size;
-      document.getElementById("kpiExec").textContent = filtered.filter(j => /head|director|senior|vp|chief/i.test(j.title)).length;
+      document.getElementById("kpiSaved").textContent = savedIds.size;
 
       const grid = document.getElementById("jobsGrid");
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-2 p-8 text-center rounded-xl bg-slate-900 border border-slate-800 text-slate-400">No vacancies match this exact filter combination. Select "All Europe & Remote EU" or clear your keyword search.</div>`;
+        grid.innerHTML = `<div class="col-span-full p-10 text-center rounded-2xl bg-slate-900/70 border border-slate-800 text-slate-400">No vacancies match your current filters. Click <strong>All EU</strong> above or clear your keyword search.</div>`;
         return;
       }
 
-      grid.innerHTML = filtered.map(job => `
-        <div class="p-5 rounded-xl bg-slate-900 border border-slate-800 hover:border-cyan-500/50 transition flex flex-col justify-between">
+      grid.innerHTML = filtered.map(job => {
+        const isSaved = savedIds.has(job.id);
+        return `
+        <article class="group p-6 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-cyan-500/50 hover:bg-slate-900 transition flex flex-col justify-between shadow-sm">
           <div>
-            <div class="flex items-center justify-between gap-2 text-xs mb-2">
-              <span class="px-2.5 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">${job.domain}</span>
-              <span class="text-slate-400">${job.city}</span>
+            <div class="flex items-center justify-between gap-2 text-xs mb-3">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2.5 py-1 rounded-md font-medium bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">${job.domain}</span>
+                <span class="px-2.5 py-1 rounded-md font-medium bg-slate-800 text-slate-300">${job.roleTrack}</span>
+              </div>
+              <button onclick="toggleSave('${job.id}')" title="Save to shortlist"
+                class="px-2.5 py-1 rounded-md border text-xs font-medium transition ${isSaved ? 'bg-amber-500/20 border-amber-500/40 text-amber-300' : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'}">
+                ${isSaved ? '★ Saved' : '☆ Save'}
+              </button>
             </div>
-            <h3 class="text-lg font-semibold text-white">${job.title}</h3>
-            <p class="text-sm text-emerald-400 font-medium mt-0.5">${job.company}</p>
-            <p class="text-xs text-slate-300 mt-3 leading-relaxed">${job.summary}</p>
+
+            <h3 class="text-lg font-bold text-white group-hover:text-cyan-300 transition leading-snug">${job.title}</h3>
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm mt-1">
+              <span class="text-emerald-400 font-semibold">${job.company}</span>
+              <span class="text-slate-600">&bull;</span>
+              <span class="text-slate-400 text-xs">${job.city}</span>
+            </div>
+
+            <p class="text-xs text-slate-300/90 mt-3.5 leading-relaxed">${job.summary}</p>
           </div>
-          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
-            <div>
-              <span class="text-slate-400 block">${job.source}</span>
-              <span class="text-slate-500">${job.posted}</span>
+
+          <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs">
+            <div class="flex items-center gap-2 text-slate-400">
+              <span class="font-medium text-slate-300">${job.source}</span>
+              <span>&bull;</span>
+              <span>${job.posted}</span>
             </div>
-            <a href="${job.url}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-600 text-white font-medium transition">
-              Apply / View &rarr;
+            <a href="${job.url}" target="_blank" rel="noopener noreferrer"
+              class="px-3.5 py-2 rounded-xl bg-slate-800 group-hover:bg-cyan-600 text-white font-semibold transition">
+              View Role &rarr;
             </a>
           </div>
-        </div>
-      `).join("");
+        </article>
+      `}).join("");
     }
-
-    loadAllFeeds();
   </script>
 </body>
 </html>
