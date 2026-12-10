@@ -141,6 +141,8 @@
     .pill:hover { background: rgba(34, 211, 238, 0.12); border-color: var(--cyan); }
     .pill-purple { color: var(--purple); border-color: rgba(192, 132, 252, 0.35); }
     .pill-purple:hover { background: rgba(192, 132, 252, 0.14); border-color: var(--purple); }
+    .pill-emerald { color: var(--emerald); border-color: rgba(52, 211, 153, 0.35); }
+    .pill-emerald:hover { background: rgba(52, 211, 153, 0.14); border-color: var(--emerald); }
     .pill-amber {
       margin-left: auto;
       color: var(--amber);
@@ -299,7 +301,7 @@
     <div class="container topbar-inner">
       <div>
         <span class="eyebrow">Executive Vacancy Radar &bull; Individual Published Vacancies Only</span>
-        <h1>Digital Identity, Wallets &amp; IT Leadership</h1>
+        <h1>Digital Identity, PKI &amp; IT Leadership</h1>
       </div>
       <div class="header-actions">
         <span id="statusBadge" class="status-pill">Ready</span>
@@ -322,9 +324,9 @@
         <div class="kpi-sub">Thales, TOPPAN, Veridos, Zetes, Entrust...</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">EUDI &amp; VC Ecosystem</div>
-        <div id="kpiScaleup" class="kpi-value text-cyan">0</div>
-        <div class="kpi-sub">Ubiqu, Yoti, Authlete, Validated ID, SpruceID...</div>
+        <div class="kpi-label">PKI, HSM &amp; Trust Services</div>
+        <div id="kpiPki" class="kpi-value text-emerald">0</div>
+        <div class="kpi-sub">CA, X.509, QTSP &amp; cryptographic ops</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Saved Shortlist</div>
@@ -337,6 +339,7 @@
     <div class="pills-bar">
       <span style="font-size: 0.76rem; color: var(--text-muted);">Quick Filter:</span>
       <button onclick="resetFilters()" class="pill">All Vacancies</button>
+      <button onclick="quickDomain('PKI, HSM & Trust Services')" class="pill pill-emerald">PKI / Trust Services</button>
       <button onclick="quickTier('Tier-1 Citizen ID & Tokens')" class="pill pill-purple">Tier-1 ID Vendors</button>
       <button onclick="quickTier('EUDI Wallet & Identity Scale-Ups')" class="pill pill-purple">EUDI &amp; VC Scale-Ups</button>
       <button onclick="quickCountry('Malta')" class="pill">Malta</button>
@@ -391,6 +394,7 @@
         <label for="domainFilter">Domain Focus</label>
         <select id="domainFilter" class="select-field" onchange="renderDashboard()">
           <option value="ALL">All Relevant Domains</option>
+          <option value="PKI, HSM & Trust Services">PKI, HSM &amp; Trust Services</option>
           <option value="EUDI Wallet & eIDAS">EUDI Wallet &amp; eIDAS 2.0</option>
           <option value="Citizen ID & Passports">Citizen ID, eID &amp; Passports</option>
           <option value="Identity Security & IAM">Identity Security &amp; IAM</option>
@@ -400,7 +404,7 @@
 
       <div>
         <label for="searchInput">Vendor / Keyword Search</label>
-        <input id="searchInput" class="input-field" oninput="renderDashboard()" type="text" placeholder="e.g. MDIA, EUSPA, TOPPAN, eIDAS..." />
+        <input id="searchInput" class="input-field" oninput="renderDashboard()" type="text" placeholder="e.g. PKI, HSM, Entrust, MDIA..." />
       </div>
     </div>
 
@@ -433,9 +437,8 @@
   </main>
 
   <script>
-    const SAVED_KEY = "eu_radar_shortlist_v5";
+    const SAVED_KEY = "eu_radar_shortlist_v6";
 
-    // Only individual verified vacancies (no generic talent pool placeholders)
     const VERIFIED_INDIVIDUAL_VACANCIES = [
       {
         id: "mdia-eudi-head",
@@ -491,8 +494,16 @@
       renderDashboard();
     }
 
+    function quickDomain(val) {
+      document.getElementById("domainFilter").value = val;
+      document.getElementById("tierFilter").value = "ALL";
+      document.getElementById("countryFilter").value = "ALL";
+      renderDashboard();
+    }
+
     function quickTier(val) {
       document.getElementById("tierFilter").value = val;
+      document.getElementById("domainFilter").value = "ALL";
       document.getElementById("countryFilter").value = "ALL";
       renderDashboard();
     }
@@ -500,6 +511,7 @@
     function quickCountry(val) {
       document.getElementById("countryFilter").value = val;
       document.getElementById("tierFilter").value = "ALL";
+      document.getElementById("domainFilter").value = "ALL";
       renderDashboard();
     }
 
@@ -513,6 +525,14 @@
       document.getElementById("savedToggleBtn").textContent = "Show Shortlist Only";
       document.getElementById("savedToggleBtn").classList.remove("active");
       renderDashboard();
+    }
+
+    function classifyDomainClient(text, existingDomain) {
+      const t = (text || "").toLowerCase();
+      if (/\b(pki|hsm|hardware security module|certificate authority|x\.?509|qtsp|root ca|cryptograph|trust service)\b/.test(t)) {
+        return "PKI, HSM & Trust Services";
+      }
+      return existingDomain || "EUDI Wallet & eIDAS";
     }
 
     function detectCountry(locationStr, isRemote) {
@@ -544,12 +564,13 @@
           const localData = await localRes.json();
           if (Array.isArray(localData.jobs)) {
             localData.jobs.forEach((j, idx) => {
-              // Exclude any non-specific listings if present
               if (j.isDirectRole === false) return;
+              const combinedText = `${j.title || ""} ${j.company || ""} ${j.summary || ""}`;
               merged.push({
                 ...j,
                 id: j.id || `gh-${idx}-${(j.title || "").slice(0, 12)}`,
                 tier: j.tier || "EUDI Wallet & Identity Scale-Ups",
+                domain: classifyDomainClient(combinedText, j.domain),
                 country: detectCountry(`${j.country || ""} ${j.city || ""} ${j.title || ""} ${j.company || ""}`, j.country === "Remote")
               });
             });
@@ -566,7 +587,7 @@
       });
 
       badge.textContent = `${allJobs.length} Individual Vacancies`;
-      meta.textContent = `Last synced at ${new Date().toLocaleTimeString()} • Showing only individual published vacancies (generic talent pools excluded).`;
+      meta.textContent = `Last synced at ${new Date().toLocaleTimeString()} • Showing individual published vacancies across Citizen ID, EUDI Wallet & PKI / Trust Services.`;
       renderDashboard();
     }
 
@@ -584,13 +605,13 @@
         const matchCountry = country === "ALL" || job.country === country;
         const matchRole = role === "ALL" || job.roleTrack === role;
         const matchDomain = domain === "ALL" || job.domain === domain;
-        const matchSearch = !search || `${job.title} ${job.company} ${job.summary} ${job.city} ${job.tier}`.toLowerCase().includes(search);
+        const matchSearch = !search || `${job.title} ${job.company} ${job.summary} ${job.city} ${job.tier} ${job.domain}`.toLowerCase().includes(search);
         return matchSaved && matchTier && matchCountry && matchRole && matchDomain && matchSearch;
       });
 
       document.getElementById("kpiTotal").textContent = filtered.length;
       document.getElementById("kpiTier1").textContent = filtered.filter(j => j.tier === "Tier-1 Citizen ID & Tokens").length;
-      document.getElementById("kpiScaleup").textContent = filtered.filter(j => j.tier === "EUDI Wallet & Identity Scale-Ups").length;
+      document.getElementById("kpiPki").textContent = filtered.filter(j => j.domain === "PKI, HSM & Trust Services").length;
       document.getElementById("kpiSaved").textContent = savedIds.size;
 
       const grid = document.getElementById("jobsGrid");
