@@ -46,17 +46,20 @@ jobs:
 
           # STRICT ALLOWLIST: Only Project, Program, Portfolio, Product, Delivery, Head of IT / CIO / CTO
           INCLUDE_TITLE_RE = re.compile(
-              r'\b('
-              r'(senior |lead |principal |technical |it |digital |enterprise )?(project|program|programme|portfolio|product|delivery)\s+(manager|management|director|lead|owner|head)'
-              r'|head\s+of\s+(it|information technology|technology|digital|delivery|product|products|projects|programs|programmes|portfolio|pmo|operations|service delivery|eu digital identity)'
-              r'|(it|technology|digital|delivery|product|program|programme|portfolio|pmo)\s+director'
-              r'|vp\s+(of\s+)?(it|technology|product|delivery|engineering & delivery|program|programme|portfolio)'
-              r'|vice\s+president\s+(of\s+)?(it|technology|product|delivery|program|programme|portfolio)'
-              r'|\b(cio|cto|chief information officer|chief technology officer)\b'
-              r'|service\s+(delivery|operations)\s+manager'
-              r'|pmo\s+(manager|director|lead|head)'
-              r')\b',
-              re.I
+            r'\b('
+            r'(senior |lead |principal |technical |it |digital |enterprise |global |client |customer |solution |solutions )?'
+            r'(project|program|programme|portfolio|product|delivery|engagement|implementation|deployment|rollout|transformation|it\s+operations|service\s+management|itsm)\s+'
+            r'(manager|management|director|lead|owner|head)'
+            r'|head\s+of\s+(it|information technology|technology|digital|delivery|product|products|projects|programs|programmes|portfolio|pmo|operations|it\s+operations|service\s+management|service\s+delivery|itsm|implementation|engagement|eu digital identity)'
+            r'|(it|technology|digital|delivery|product|program|programme|portfolio|pmo|operations|it\s+operations|service\s+management|implementation)\s+director'
+            r'|vp\s+(of\s+)?(it|technology|product|delivery|program|programme|portfolio|operations|it\s+operations|service\s+management)'
+            r'|vice\s+president\s+(of\s+)?(it|technology|product|delivery|program|programme|portfolio|operations|it\s+operations|service\s+management)'
+            r'|\b(cio|cto|chief information officer|chief technology officer)\b'
+            r'|service\s+(delivery|operations|management)\s+(manager|lead|director|head)'
+            r'|pmo\s+(manager|director|lead|head)'
+            r'|release\s+train\s+engineer'
+            r')\b',
+            re.I
           )
 
           # STRICT BLOCKLIST: Exclude HR, DevOps, Engineering, Marketing, Admin, SEO, Sales, Support, Legal, Finance
