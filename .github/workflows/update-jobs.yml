@@ -22,7 +22,7 @@ jobs:
           from datetime import datetime
 
           jobs = []
-          headers = {'User-Agent': 'Mozilla/5.0 (compatible; EU-Identity-Radar/3.0)'}
+          headers = {'User-Agent': 'Mozilla/5.0 (compatible; EU-Identity-Radar/3.1)'}
 
           ROLE_RE = re.compile(
               r'(head|director|vp|vice president|chief|cio|cto|ciso|senior.*manager|program|project|delivery|operations|lead|specialist|bid manager|forward deployed)',
@@ -81,7 +81,7 @@ jobs:
                   return 'Remote'
               return default_country
 
-          # 1. RSS Feeds (TOPPAN, Signicat, EU Agencies, EU Remote)
+          # 1. Official RSS Feeds with Full Requisition Links
           rss_sources = [
               {
                   "name": "TOPPAN Security",
@@ -134,6 +134,7 @@ jobs:
                               "title": title,
                               "company": src["name"],
                               "tier": src["tier"],
+                              "isDirectRole": True,
                               "country": country,
                               "city": country,
                               "roleTrack": classify_role(title),
@@ -146,7 +147,7 @@ jobs:
               except Exception as e:
                   print(f"Skipping {src['name']}: {e}")
 
-          # 2. SpruceID Public Ashby JSON Feed (Zero-Key)
+          # 2. SpruceID Public Ashby JSON Feed (Direct jobUrl per role)
           try:
               req = urllib.request.Request("https://ashbyhq.com", headers=headers)
               with urllib.request.urlopen(req, timeout=15) as resp:
@@ -159,11 +160,12 @@ jobs:
                               "title": title,
                               "company": "SpruceID",
                               "tier": "EUDI Wallet & Identity Scale-Ups",
+                              "isDirectRole": True,
                               "country": "Remote" if "remote" in loc.lower() else detect_country(loc, "Remote"),
                               "city": loc,
                               "roleTrack": classify_role(title),
                               "domain": "EUDI Wallet & eIDAS",
-                              "source": "SpruceID Ashby Feed",
+                              "source": "SpruceID Ashby",
                               "posted": (item.get("publishedAt") or datetime.now().strftime("%Y-%m-%d"))[:10],
                               "summary": "Decentralized verifiable credentials, mDL (mobile driver's license), and EUDI-aligned open-source wallet infrastructure.",
                               "url": item.get("jobUrl", "https://ashbyhq.com")
@@ -171,7 +173,7 @@ jobs:
           except Exception as e:
               print(f"SpruceID Ashby skip: {e}")
 
-          # 3. Yoti Public Workable JSON Feed (Zero-Key)
+          # 3. Yoti Public Workable JSON Feed (Direct shortcode URL per role)
           try:
               req = urllib.request.Request(
                   "https://workable.com",
@@ -191,19 +193,20 @@ jobs:
                               "title": title,
                               "company": "Yoti",
                               "tier": "EUDI Wallet & Identity Scale-Ups",
+                              "isDirectRole": True,
                               "country": detect_country(city, "United Kingdom (Yoti)"),
                               "city": city,
                               "roleTrack": classify_role(title),
                               "domain": "Identity Security & IAM",
-                              "source": "Yoti Workable Feed",
+                              "source": "Yoti Workable",
                               "posted": (item.get("published") or datetime.now().strftime("%Y-%m-%d"))[:10],
                               "summary": "Privacy-preserving digital ID wallet, reusable identity verification, and age/biometric authentication operations.",
-                              "url": f"https://workable.com{shortcode}/" if shortcode else "https://apply.workable.com/yoti/"
+                              "url": f"https://workable.com{shortcode}/" if shortcode else "https://workable.com"
                           })
           except Exception as e:
               print(f"Yoti Workable skip: {e}")
 
-          # 4. Arbeitnow Free European JSON API (Pages 1-4)
+          # 4. Arbeitnow Free European JSON API (Direct job slug URLs)
           for page in [1, 2, 3, 4]:
               try:
                   req = urllib.request.Request(f"https://arbeitnow.com{page}", headers=headers)
@@ -223,6 +226,7 @@ jobs:
                                   "title": title,
                                   "company": company,
                                   "tier": "Tier-1 Citizen ID & Tokens" if is_tier1 else "EUDI Wallet & Identity Scale-Ups",
+                                  "isDirectRole": True,
                                   "country": country,
                                   "city": loc,
                                   "roleTrack": classify_role(title),
@@ -258,4 +262,5 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add jobs.json
           git diff --quiet && git diff --staged --quiet || (git commit -m "Update EU identity vendor & scale-up vacancies" && git push)
+
 
