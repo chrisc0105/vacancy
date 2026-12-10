@@ -34,13 +34,14 @@ jobs:
               try:
                   with open("jobs.json", "r", encoding="utf-8") as f:
                       old_data = json.load(f)
-                      for j in old_data.get("jobs", []):
-                          if j.get("url"):
-                              previous_urls.add(j["url"])
+                      if isinstance(old_data, dict):
+                          for j in old_data.get("jobs", []):
+                              if isinstance(j, dict) and j.get("url"):
+                                  previous_urls.add(j["url"])
               except Exception:
                   pass
 
-          headers = {'User-Agent': 'Mozilla/5.0 (compatible; EU-Identity-Radar/7.2)'}
+          headers = {'User-Agent': 'Mozilla/5.0 (compatible; EU-Identity-Radar/8.0)'}
 
           ROLE_RE = re.compile(
               r'(head|director|vp|vice president|chief|cio|cto|ciso|senior|manager|program|project|delivery|operations|lead|specialist|architect|bid|consultant|product)',
@@ -146,7 +147,7 @@ jobs:
           def fetch_greenhouse(gh):
               out = []
               try:
-                  url = "https://" + "boards-api." + "greenhouse.io" + "/v1/boards/" + gh["slug"] + "/jobs"
+                  url = "https://greenhouse.io" + gh["slug"] + "/jobs"
                   data = json.loads(http_get(url))
                   for item in data.get("jobs", []):
                       title = item.get("title", "")
@@ -170,7 +171,7 @@ jobs:
           def fetch_lever():
               out = []
               try:
-                  url = "https://" + "api." + "lever.co" + "/v0/postings/iproov?mode=json"
+                  url = "https://lever.co"
                   for item in json.loads(http_get(url)):
                       title = item.get("text", "")
                       loc = (item.get("categories") or {}).get("location", "London / EMEA")
@@ -191,8 +192,8 @@ jobs:
           def fetch_entrust():
               out = []
               try:
-                  api_url = "https://" + "api." + "smartrecruiters.com" + "/v1/companies/Entrust/postings?limit=100"
-                  web_base = "https://" + "jobs." + "smartrecruiters.com" + "/Entrust/"
+                  api_url = "https://smartrecruiters.com"
+                  web_base = "https://smartrecruiters.com"
                   data = json.loads(http_get(api_url))
                   for item in data.get("content", []):
                       title = item.get("name", "")
@@ -206,7 +207,7 @@ jobs:
                               "roleTrack": classify_role(title), "domain": classify_domain(f"Entrust PKI {title}"),
                               "source": "Entrust ATS", "posted": (item.get("releasedDate") or datetime.now().strftime("%Y-%m-%d"))[:10],
                               "summary": f"Entrust opening ({loc_str}) across PKI infrastructure, HSM cryptography, ePassport issuance, and identity security.",
-                              "url": f"{web_base}{post_id}"
+                              "url": web_base + post_id
                           })
                   print(f"SmartRecruiters Entrust: {len(out)}")
               except Exception as e:
@@ -216,8 +217,8 @@ jobs:
           def fetch_workable(wk_cfg):
               out = []
               try:
-                  api_url = "https://" + "apply." + "workable.com" + "/api/v3/accounts/" + wk_cfg["slug"] + "/jobs"
-                  web_base = "https://" + "apply." + "workable.com" + "/" + wk_cfg["slug"] + "/j/"
+                  api_url = "https://workable.com" + wk_cfg["slug"] + "/jobs"
+                  web_base = "https://workable.com" + wk_cfg["slug"] + "/j/"
                   wk = json.loads(http_get(api_url, {"query": "", "location": [], "department": [], "worktype": []}))
                   for item in wk.get("results", []):
                       title = item.get("title", "")
@@ -232,7 +233,7 @@ jobs:
                               "source": f"{wk_cfg['company']} ATS",
                               "posted": (item.get("published") or datetime.now().strftime("%Y-%m-%d"))[:10],
                               "summary": f"Published opening at {wk_cfg['company']} ({city}) in digital trust, PKI/CA operations, and reusable identity.",
-                              "url": f"{web_base}{shortcode}/"
+                              "url": web_base + shortcode + "/"
                           })
                   print(f"Workable {wk_cfg['slug']}: {len(out)}")
               except Exception as e:
@@ -242,7 +243,7 @@ jobs:
           def fetch_spruce():
               out = []
               try:
-                  url = "https://" + "api." + "ashbyhq.com" + "/posting-api/job-board/spruceid"
+                  url = "https://ashbyhq.com"
                   ashby = json.loads(http_get(url))
                   for item in ashby.get("jobs", []):
                       title = item.get("title", "")
@@ -289,7 +290,7 @@ jobs:
           def fetch_arbeitnow(page):
               out = []
               try:
-                  url = "https://" + "www." + "arbeitnow.com" + "/api/job-board-api?page=" + str(page)
+                  url = "https://arbeitnow.com" + str(page)
                   data = json.loads(http_get(url))
                   for item in data.get("data", []):
                       title = item.get("title", "")
@@ -325,10 +326,10 @@ jobs:
               {"slug": "globalsign", "company": "GlobalSign", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Belgium", "domain_hint": "PKI, HSM & Trust Services"}
           ]
           rss_list = [
-              {"name": "TOPPAN Security", "url": "https://" + "toppansecurity." + "teamtailor.com" + "/jobs.rss", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Malta", "strict_filter": False},
-              {"name": "Signicat / ReadID", "url": "https://" + "signicat." + "teamtailor.com" + "/jobs.rss", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "Netherlands", "strict_filter": False},
-              {"name": "EU Agencies Network (EUAN)", "url": "https://" + "agencies-network." + "europa.eu" + "/node/144/rss_en", "tier": "Public Sector & EU Agencies", "default_country": "Belgium", "strict_filter": True},
-              {"name": "EU Remote Jobs", "url": "https://" + "euremotejobs.com" + "/feed/", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "Remote", "strict_filter": True}
+              {"name": "TOPPAN Security", "url": "https://teamtailor.com", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Malta", "strict_filter": False},
+              {"name": "Signicat / ReadID", "url": "https://teamtailor.com", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "Netherlands", "strict_filter": False},
+              {"name": "EU Agencies Network (EUAN)", "url": "https://europa.eu", "tier": "Public Sector & EU Agencies", "default_country": "Belgium", "strict_filter": True},
+              {"name": "EU Remote Jobs", "url": "https://euremotejobs.com", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "Remote", "strict_filter": True}
           ]
 
           jobs = []
@@ -368,7 +369,7 @@ jobs:
           if priority_new_jobs and smtp_user and smtp_pass:
               try:
                   is_outlook = any(d in smtp_user.lower() for d in ["@outlook.", "@hotmail.", "@live."])
-                  smtp_host = ("smtp." + "office365.com") if is_outlook else ("smtp." + "gmail.com")
+                  smtp_host = "office365.com" if is_outlook else "gmail.com"
 
                   msg = MIMEMultipart("alternative")
                   msg["Subject"] = f"[Priority Vacancy Alert] {len(priority_new_jobs)} High-Match EU / Malta Role(s) ({datetime.now().strftime('%d %b %Y')})"
@@ -422,7 +423,12 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add jobs.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update EU identity, PKI & trust service vacancies" && git push)
+          if ! git diff --staged --quiet; then
+            git commit -m "Update EU identity, PKI & trust service vacancies"
+            git pull --rebase
+            git push
+          fi
+
 
 
 
