@@ -355,14 +355,16 @@ jobs:
               return out
 
           gh_list = [
-              {"slug": "keyfactor", "company": "Keyfactor (PrimeKey / EJBCA)", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Remote", "domain_hint": "PKI, HSM & Trust Services"},
-              {"slug": "digicert", "company": "DigiCert", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Remote", "domain_hint": "PKI, HSM & Trust Services"},
-              {"slug": "veriff", "company": "Veriff", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "Estonia (eu-LISA)", "domain_hint": None},
-              {"slug": "onfido", "company": "Onfido (Entrust)", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "United Kingdom (Yoti)", "domain_hint": None}
+            {"slug": "keyfactor", "company": "Keyfactor (PrimeKey / EJBCA)", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Remote", "domain_hint": "PKI, HSM & Trust Services"},
+            {"slug": "digicert", "company": "DigiCert", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Remote", "domain_hint": "PKI, HSM & Trust Services"},
+            {"slug": "veriff", "company": "Veriff", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "Estonia (eu-LISA)", "domain_hint": None},
+            {"slug": "onfido", "company": "Onfido (Entrust)", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "United Kingdom (Yoti)", "domain_hint": None},
+            {"slug": "namirial", "company": "Namirial", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Italy", "domain_hint": "EUDI Wallet & eIDAS"}
           ]
           wk_list = [
-              {"slug": "yoti", "company": "Yoti", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "United Kingdom (Yoti)", "domain_hint": "Identity Security & IAM"},
-              {"slug": "globalsign", "company": "GlobalSign", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Belgium", "domain_hint": "PKI, HSM & Trust Services"}
+            {"slug": "yoti", "company": "Yoti", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "United Kingdom (Yoti)", "domain_hint": "Identity Security & IAM"},
+            {"slug": "globalsign", "company": "GlobalSign", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Belgium", "domain_hint": "PKI, HSM & Trust Services"},
+            {"slug": "procivis", "company": "Procivis", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "Remote", "domain_hint": "EUDI Wallet & eIDAS"}
           ]
           rss_list = [
               {"name": "TOPPAN Security", "url": build_url("https", "toppansecurity", "teamtailor.com", "/jobs.rss"), "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Malta", "strict_filter": False},
