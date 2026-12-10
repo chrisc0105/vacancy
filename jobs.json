@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch Live EU Identity, PKI & GovTech Vacancies + Email Alert
+      - name: Fetch Live EU Identity, PKI & GovTech Vacancies + Priority Email Alert
         env:
           SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
@@ -27,7 +27,7 @@ jobs:
           from email.mime.text import MIMEText
           from datetime import datetime
 
-          # Load previous job URLs so we only email when brand-new vacancies appear
+          # Load previous job URLs so we only alert on brand-new postings
           previous_urls = set()
           if os.path.exists("jobs.json"):
               try:
@@ -40,8 +40,9 @@ jobs:
                   pass
 
           jobs = []
-          headers = {'User-Agent': 'Mozilla/5.0 (compatible; EU-Identity-Radar/6.2)'}
+          headers = {'User-Agent': 'Mozilla/5.0 (compatible; EU-Identity-Radar/6.3)'}
 
+          # Broad dashboard filter (saves all relevant roles to jobs.json)
           ROLE_RE = re.compile(
               r'(head|director|vp|vice president|chief|cio|cto|ciso|senior|manager|program|project|delivery|operations|lead|specialist|architect|bid|consultant|product)',
               re.I
@@ -50,6 +51,23 @@ jobs:
               r'(identity|eidas|wallet|passport|biometric|iam|access|trust|security|cyber|digital|card|token|credential|oauth|oidc|pki|hsm|certificate|x\.?509|qtsp|cryptograph|signature|ejbca|thales|veridos|zetes|toppan|entrust|namirial|signicat|veriff|lissi|procivis|iproov|readid|ubiqu|yoti|authlete|validated|signaturit|spruceid|onfido|digicert|keyfactor|primekey|swisssign|globalsign|sectigo|utimaco|infocert|gov|public|system|infrastructure)',
               re.I
           )
+
+          # High-priority email alert filter (Malta, Remote EU, or Senior Executive/Head/Director titles)
+          PRIORITY_TITLE_RE = re.compile(
+              r'\b(head|director|vp|vice president|chief|cio|cto|ciso|senior manager|programme director|program director)\b',
+              re.I
+          )
+
+          def get_priority_reasons(job):
+              reasons = []
+              loc_combined = f"{job.get('country', '')} {job.get('city', '')}".lower()
+              if "malta" in loc_combined:
+                  reasons.append("MALTA")
+              if job.get("country") == "Remote" or "remote" in loc_combined:
+                  reasons.append("REMOTE EU")
+              if PRIORITY_TITLE_RE.search(job.get("title", "")):
+                  reasons.append("EXECUTIVE TITLE")
+              return reasons
 
           TIER1_VENDORS = [
               'thales', 'veridos', 'zetes', 'toppan', 'entrust', 'namirial',
@@ -129,7 +147,7 @@ jobs:
                   return json.loads(resp.read().decode("utf-8", errors="ignore"))
 
           # 1. Greenhouse Public API
-          gh_host = "https://" + "boards-api.greenhouse.io/v1/boards/"
+          gh_host = "https://" + "boards-api." + "greenhouse.io/v1/boards/"
           greenhouse_boards = [
               {"slug": "keyfactor", "company": "Keyfactor (PrimeKey / EJBCA)", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Remote", "domain_hint": "PKI, HSM & Trust Services"},
               {"slug": "digicert", "company": "DigiCert", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Remote", "domain_hint": "PKI, HSM & Trust Services"},
@@ -161,7 +179,7 @@ jobs:
                   print(f"Greenhouse {gh['slug']} error: {e}")
 
           # 2. Lever Public API
-          lv_host = "https://" + "api.lever.co/v0/postings/"
+          lv_host = "https://" + "api." + "lever.co/v0/postings/"
           for lv in [{"slug": "iproov", "company": "iProov", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "United Kingdom (Yoti)"}]:
               try:
                   postings = fetch_json(lv_host + lv["slug"] + "?mode=json")
@@ -187,8 +205,8 @@ jobs:
                   print(f"Lever {lv['slug']} error: {e}")
 
           # 3. SmartRecruiters Public API (Entrust)
-          sr_host = "https://" + "smartrecruiters.com"
-          sr_web = "https://" + "smartrecruiters.com"
+          sr_host = "https://" + "api." + "smartrecruiters.com"
+          sr_web = "https://" + "jobs." + "smartrecruiters.com"
           for sr in [{"slug": "Entrust", "company": "Entrust", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Remote"}]:
               try:
                   data = fetch_json(sr_host + sr["slug"] + "/postings?limit=100")
@@ -218,8 +236,8 @@ jobs:
                   print(f"SmartRecruiters {sr['slug']} error: {e}")
 
           # 4. Workable Public API (Yoti, GlobalSign)
-          wk_api = "https://" + "workable.com"
-          wk_web = "https://" + "workable.com"
+          wk_api = "https://" + "apply." + "workable.com"
+          wk_web = "https://" + "apply." + "workable.com"
           workable_boards = [
               {"slug": "yoti", "company": "Yoti", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "United Kingdom (Yoti)", "domain_hint": "Identity Security & IAM"},
               {"slug": "globalsign", "company": "GlobalSign", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Belgium", "domain_hint": "PKI, HSM & Trust Services"}
@@ -251,7 +269,7 @@ jobs:
                   print(f"Workable {wk_cfg['slug']} error: {e}")
 
           # 5. Ashby Public API (SpruceID)
-          ashby_url = "https://" + "ashbyhq.com"
+          ashby_url = "https://" + "api." + "ashbyhq.com"
           try:
               ashby = fetch_json(ashby_url)
               for item in ashby.get("jobs", []):
@@ -277,10 +295,10 @@ jobs:
 
           # 6. Teamtailor & EU Official RSS Feeds
           rss_sources = [
-              {"name": "TOPPAN Security", "url": "https://" + "teamtailor.com", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Malta", "strict_filter": False},
-              {"name": "Signicat / ReadID", "url": "https://" + "teamtailor.com", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "Netherlands", "strict_filter": False},
-              {"name": "EU Agencies Network (EUAN)", "url": "https://" + "agencies-network.europa.eu/node/144/rss_en", "tier": "Public Sector & EU Agencies", "default_country": "Belgium", "strict_filter": True},
-              {"name": "EU Remote Jobs", "url": "https://" + "euremotejobs.com", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "Remote", "strict_filter": True}
+              {"name": "TOPPAN Security", "url": "https://" + "toppansecurity." + "teamtailor.com", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Malta", "strict_filter": False},
+              {"name": "Signicat / ReadID", "url": "https://" + "signicat." + "teamtailor.com", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "Netherlands", "strict_filter": False},
+              {"name": "EU Agencies Network (EUAN)", "url": "https://" + "agencies-network." + "europa.eu/node/144/rss_en", "tier": "Public Sector & EU Agencies", "default_country": "Belgium", "strict_filter": True},
+              {"name": "EU Remote Jobs", "url": "https://" + "euremotejobs.com" + "/feed/", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "Remote", "strict_filter": True}
           ]
           for src in rss_sources:
               try:
@@ -317,7 +335,7 @@ jobs:
                   print(f"RSS {src['name']} error: {e}")
 
           # 7. Arbeitnow Free European JSON API (Pages 1-5)
-          arb_base = "https://" + "arbeitnow.com"
+          arb_base = "https://" + "www." + "arbeitnow.com"
           for page in [1, 2, 3, 4, 5]:
               try:
                   data = fetch_json(f"{arb_base}{page}")
@@ -356,6 +374,7 @@ jobs:
                   seen.add(key)
                   unique_jobs.append(j)
 
+          # Save ALL matching roles to jobs.json for the dashboard
           final_jobs = unique_jobs[:150]
           with open("jobs.json", "w", encoding="utf-8") as f:
               json.dump({
@@ -364,40 +383,54 @@ jobs:
                   "jobs": final_jobs
               }, f, indent=2, ensure_ascii=False)
 
-          # Detect brand-new vacancies not in previous jobs.json
+          # Filter newly discovered roles to HIGH-PRIORITY criteria for email alerts
           new_jobs = [j for j in final_jobs if j["url"] not in previous_urls]
-          print(f"TOTAL SAVED: {len(final_jobs)} | NEW TODAY: {len(new_jobs)}")
+          priority_new_jobs = []
+          for j in new_jobs:
+              reasons = get_priority_reasons(j)
+              if reasons:
+                  priority_new_jobs.append((j, reasons))
+
+          print(f"TOTAL SAVED: {len(final_jobs)} | NEW TODAY: {len(new_jobs)} | HIGH-PRIORITY EMAIL ALERTS: {len(priority_new_jobs)}")
 
           smtp_user = os.environ.get("SMTP_EMAIL", "").strip()
           smtp_pass = os.environ.get("SMTP_PASSWORD", "").strip()
           alert_to = os.environ.get("ALERT_TO_EMAIL", "").strip() or smtp_user
 
-          if new_jobs and smtp_user and smtp_pass:
-              smtp_host = "office365.com" if any(d in smtp_user.lower() for d in ["@outlook.", "@hotmail.", "@live."]) else "gmail.com"
+          if priority_new_jobs and smtp_user and smtp_pass:
+              is_outlook = any(d in smtp_user.lower() for d in ["@outlook.", "@hotmail.", "@live."])
+              smtp_host = ("smtp." + "office365.com") if is_outlook else ("smtp." + "gmail.com")
+
               msg = MIMEMultipart("alternative")
-              msg["Subject"] = f"[EU Identity Radar] {len(new_jobs)} New Vacancy Alert ({datetime.now().strftime('%d %b %Y')})"
+              msg["Subject"] = f"[Priority Vacancy Alert] {len(priority_new_jobs)} High-Match EU / Malta Role(s) ({datetime.now().strftime('%d %b %Y')})"
               msg["From"] = f"EU Identity Radar <{smtp_user}>"
               msg["To"] = alert_to
 
-              text_lines = [f"{len(new_jobs)} new matching EU Identity / PKI / IT Leadership vacancies found:\n"]
+              text_lines = [f"{len(priority_new_jobs)} new HIGH-PRIORITY vacancies found ({len(new_jobs)} total new roles added to dashboard):\n"]
               html_cards = []
-              for j in new_jobs[:25]:
-                  text_lines.append(f"- {j['title']} | {j['company']} ({j['city']}) [{j['domain']}]\n  {j['url']}\n")
+              for j, reasons in priority_new_jobs[:25]:
+                  reason_str = " • ".join(reasons)
+                  text_lines.append(f"- [{reason_str}] {j['title']} | {j['company']} ({j['city']})\n  {j['url']}\n")
                   html_cards.append(f"""
-                    <div style="border:1px solid #e2e8f0;border-radius:8px;padding:14px;margin-bottom:12px;background:#ffffff;">
-                      <div style="font-size:11px;font-weight:bold;color:#0891b2;text-transform:uppercase;">{html.escape(j['domain'])} &bull; {html.escape(j['tier'])}</div>
+                    <div style="border:1px solid #cbd5e1;border-radius:10px;padding:15px;margin-bottom:14px;background:#ffffff;">
+                      <div style="margin-bottom:6px;">
+                        <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:#dcfce7;color:#166534;font-size:11px;font-weight:bold;">{html.escape(reason_str)}</span>
+                        <span style="font-size:11px;font-weight:bold;color:#0891b2;text-transform:uppercase;margin-left:6px;">{html.escape(j['domain'])}</span>
+                      </div>
                       <div style="font-size:16px;font-weight:bold;color:#0f172a;margin:4px 0;">{html.escape(j['title'])}</div>
                       <div style="font-size:13px;color:#059669;font-weight:600;">{html.escape(j['company'])} <span style="color:#64748b;font-weight:normal;">&bull; {html.escape(j['city'])}</span></div>
-                      <p style="font-size:13px;color:#334155;margin:8px 0 10px;">{html.escape(j['summary'])}</p>
+                      <p style="font-size:13px;color:#334155;margin:8px 0 12px;">{html.escape(j['summary'])}</p>
                       <a href="{html.escape(j['url'])}" style="display:inline-block;padding:8px 14px;background:#0891b2;color:#ffffff;text-decoration:none;border-radius:6px;font-size:12px;font-weight:bold;">Open Vacancy &rarr;</a>
                     </div>
                   """)
 
               html_body = f"""
-              <html><body style="font-family:Arial,sans-serif;background:#f8fafc;padding:20px;color:#0f172a;">
+              <html><body style="font-family:Arial,sans-serif;background:#f1f5f9;padding:20px;color:#0f172a;">
                 <div style="max-width:640px;margin:0 auto;">
-                  <h2 style="margin:0 0 6px;color:#0f172a;">EU Identity &amp; IT Leadership Radar</h2>
-                  <p style="margin:0 0 18px;font-size:14px;color:#475569;"><strong>{len(new_jobs)} new matching vacancy(s)</strong> detected today:</p>
+                  <h2 style="margin:0 0 6px;color:#0f172a;">High-Priority EU &amp; Malta Vacancy Alert</h2>
+                  <p style="margin:0 0 18px;font-size:14px;color:#475569;">
+                    <strong>{len(priority_new_jobs)} high-priority match(es)</strong> (Malta, Remote EU, or Head/Director/C-Level) out of {len(new_jobs)} total new roles added to your dashboard today:
+                  </p>
                   {''.join(html_cards)}
                 </div>
               </body></html>
@@ -410,7 +443,7 @@ jobs:
                   server.starttls()
                   server.login(smtp_user, smtp_pass)
                   server.sendmail(smtp_user, [alert_to], msg.as_string())
-              print(f"Email alert sent to {alert_to} for {len(new_jobs)} new jobs.")
+              print(f"Priority email alert sent to {alert_to} for {len(priority_new_jobs)} high-priority roles.")
           EOF
 
       - name: Commit updated jobs.json
@@ -419,3 +452,4 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add jobs.json
           git diff --quiet && git diff --staged --quiet || (git commit -m "Update EU identity, PKI & trust service vacancies" && git push)
+
