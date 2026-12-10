@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch Identity Vendors, Scale-Ups, EU Agencies & Open EU Feeds
+      - name: Fetch Greenhouse, Lever, SmartRecruiters, RSS & Open EU Feeds
         run: |
           python3 - << 'EOF'
           import json, urllib.request, re
@@ -22,14 +22,14 @@ jobs:
           from datetime import datetime
 
           jobs = []
-          headers = {'User-Agent': 'Mozilla/5.0 (compatible; EU-Identity-Radar/3.1)'}
+          headers = {'User-Agent': 'Mozilla/5.0 (compatible; EU-Identity-Radar/4.0)'}
 
           ROLE_RE = re.compile(
-              r'(head|director|vp|vice president|chief|cio|cto|ciso|senior.*manager|program|project|delivery|operations|lead|specialist|bid manager|forward deployed)',
+              r'(head|director|vp|vice president|chief|cio|cto|ciso|senior.*manager|program|project|delivery|operations|lead|specialist|architect|bid manager|forward deployed)',
               re.I
           )
           DOMAIN_RE = re.compile(
-              r'(identity|eidas|wallet|passport|biometric|iam|access|trust|security|cyber|digital|card|token|credential|oauth|oidc|thales|veridos|zetes|toppan|entrust|namirial|signicat|veriff|lissi|procivis|iproov|readid|ubiqu|yoti|authlete|validated id|signaturit|spruceid|credenco)',
+              r'(identity|eidas|wallet|passport|biometric|iam|access|trust|security|cyber|digital|card|token|credential|oauth|oidc|pki|hsm|hardware security module|certificate authority|x\.?509|qtsp|root ca|cryptograph|signature|thales|veridos|zetes|toppan|entrust|namirial|signicat|veriff|lissi|procivis|iproov|readid|ubiqu|yoti|authlete|validated id|signaturit|spruceid|onfido)',
               re.I
           )
 
@@ -39,17 +39,17 @@ jobs:
                   return 'Head of IT'
               if any(k in t for k in ['delivery', 'operations', 'service', 'bid manager', 'forward deployed']):
                   return 'Delivery & Operations'
-              if any(k in t for k in ['security', 'ciso', 'iam', 'cyber', 'compliance']):
+              if any(k in t for k in ['security', 'ciso', 'iam', 'cyber', 'compliance', 'pki', 'hsm', 'cryptograph']):
                   return 'Identity & Security'
               return 'Program & Project Management'
 
           def classify_domain(text):
               t = text.lower()
-              if any(k in t for k in ['wallet', 'eidas', 'credential', 'lissi', 'procivis', 'gataca', 'spruceid', 'ubiqu', 'credenco']):
+              if any(k in t for k in ['wallet', 'eidas', 'credential', 'lissi', 'procivis', 'gataca', 'spruceid', 'ubiqu', 'qtsp']):
                   return 'EUDI Wallet & eIDAS'
               if any(k in t for k in ['passport', 'citizen', 'eid', 'biometric', 'eu-lisa', 'card', 'toppan', 'veridos', 'zetes', 'in groupe', 'thales']):
                   return 'Citizen ID & Passports'
-              if any(k in t for k in ['iam', 'access', 'identity', 'security', 'enisa', 'entrust', 'namirial', 'signicat', 'veriff', 'iproov', 'yoti', 'authlete', 'validated id', 'signaturit']):
+              if any(k in t for k in ['pki', 'hsm', 'certificate authority', 'x.509', 'x509', 'iam', 'access', 'identity', 'security', 'enisa', 'entrust', 'namirial', 'signicat', 'veriff', 'iproov', 'yoti', 'authlete', 'validated id', 'onfido']):
                   return 'Identity Security & IAM'
               return 'Executive IT & GovTech'
 
@@ -73,15 +73,184 @@ jobs:
                   return 'Italy'
               if any(k in t for k in ['spain', 'madrid', 'barcelona', 'validated id', 'signaturit']):
                   return 'Spain'
-              if any(k in t for k in ['london', 'uk', 'united kingdom', 'yoti']):
+              if any(k in t for k in ['london', 'uk', 'united kingdom', 'yoti', 'iproov', 'onfido']):
                   return 'United Kingdom (Yoti)'
               if any(k in t for k in ['belgium', 'brussels']):
                   return 'Belgium'
-              if 'remote' in t:
+              if 'remote' in t or 'emea' in t or 'europe' in t:
                   return 'Remote'
               return default_country
 
-          # 1. Official RSS Feeds with Full Requisition Links
+          def is_europe_relevant(loc_text):
+              t = (loc_text or "").lower()
+              eu_markers = [
+                  'europe', 'emea', 'remote', 'malta', 'germany', 'berlin', 'munich',
+                  'france', 'paris', 'netherlands', 'amsterdam', 'rotterdam', 'belgium',
+                  'brussels', 'spain', 'madrid', 'barcelona', 'italy', 'milan', 'rome',
+                  'estonia', 'tallinn', 'greece', 'athens', 'czech', 'prague', 'uk',
+                  'united kingdom', 'london', 'ireland', 'dublin', 'poland', 'warsaw',
+                  'sweden', 'stockholm', 'austria', 'vienna', 'switzerland', 'zurich', 'portugal', 'lisbon'
+              ]
+              return any(m in t for m in eu_markers)
+
+          # 1. Greenhouse Public JSON Boards (Veriff, Onfido/Entrust)
+          greenhouse_boards = [
+              {"slug": "veriff", "company": "Veriff", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "Estonia (eu-LISA)"},
+              {"slug": "onfido", "company": "Onfido (Entrust)", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "United Kingdom (Yoti)"}
+          ]
+          for gh in greenhouse_boards:
+              try:
+                  url = f"https://greenhouse.io{gh['slug']}/jobs?content=true"
+                  req = urllib.request.Request(url, headers=headers)
+                  with urllib.request.urlopen(req, timeout=20) as resp:
+                      data = json.loads(resp.read().decode())
+                      for item in data.get("jobs", []):
+                          title = item.get("title", "")
+                          loc = (item.get("location") or {}).get("name", "")
+                          if ROLE_RE.search(title) and is_europe_relevant(loc):
+                              jobs.append({
+                                  "title": title,
+                                  "company": gh["company"],
+                                  "tier": gh["tier"],
+                                  "isDirectRole": True,
+                                  "country": detect_country(loc, gh["default_country"]),
+                                  "city": loc or "Europe",
+                                  "roleTrack": classify_role(title),
+                                  "domain": classify_domain(f"{gh['company']} {title}"),
+                                  "source": f"{gh['company']} Greenhouse",
+                                  "posted": (item.get("updated_at") or datetime.now().strftime("%Y-%m-%d"))[:10],
+                                  "summary": f"Direct opening at {gh['company']} ({loc}) covering digital identity verification, PKI/trust, or platform delivery.",
+                                  "url": item.get("absolute_url", "")
+                              })
+              except Exception as e:
+                  print(f"Greenhouse {gh['slug']} skip: {e}")
+
+          # 2. Lever Public Postings API (iProov)
+          lever_boards = [
+              {"slug": "iproov", "company": "iProov", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "United Kingdom (Yoti)"}
+          ]
+          for lv in lever_boards:
+              try:
+                  url = f"https://lever.co{lv['slug']}?mode=json"
+                  req = urllib.request.Request(url, headers=headers)
+                  with urllib.request.urlopen(req, timeout=20) as resp:
+                      postings = json.loads(resp.read().decode())
+                      for item in postings:
+                          title = item.get("text", "")
+                          loc = (item.get("categories") or {}).get("location", "London / EMEA")
+                          if ROLE_RE.search(title) and is_europe_relevant(loc):
+                              jobs.append({
+                                  "title": title,
+                                  "company": lv["company"],
+                                  "tier": lv["tier"],
+                                  "isDirectRole": True,
+                                  "country": detect_country(loc, lv["default_country"]),
+                                  "city": loc,
+                                  "roleTrack": classify_role(title),
+                                  "domain": "Citizen ID & Passports",
+                                  "source": f"{lv['company']} Lever",
+                                  "posted": datetime.now().strftime("%Y-%m-%d"),
+                                  "summary": (item.get("descriptionPlain") or "Biometric authentication and sovereign border/citizen identity verification.")[:185] + "...",
+                                  "url": item.get("hostedUrl", "")
+                              })
+              except Exception as e:
+                  print(f"Lever {lv['slug']} skip: {e}")
+
+          # 3. SmartRecruiters Public Postings API (Entrust - PKI, HSM, Citizen ID)
+          sr_boards = [
+              {"slug": "Entrust", "company": "Entrust", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Remote"}
+          ]
+          for sr in sr_boards:
+              try:
+                  url = f"https://smartrecruiters.com{sr['slug']}/postings?limit=100"
+                  req = urllib.request.Request(url, headers=headers)
+                  with urllib.request.urlopen(req, timeout=20) as resp:
+                      data = json.loads(resp.read().decode())
+                      for item in data.get("content", []):
+                          title = item.get("name", "")
+                          loc_obj = item.get("location") or {}
+                          city = loc_obj.get("city", "")
+                          country_name = loc_obj.get("country", "")
+                          loc_str = f"{city}, {country_name}".strip(", ") or "EMEA"
+                          post_id = item.get("id", "")
+                          if ROLE_RE.search(title) and is_europe_relevant(loc_str):
+                              jobs.append({
+                                  "title": title,
+                                  "company": sr["company"],
+                                  "tier": sr["tier"],
+                                  "isDirectRole": True,
+                                  "country": detect_country(loc_str, sr["default_country"]),
+                                  "city": loc_str,
+                                  "roleTrack": classify_role(title),
+                                  "domain": classify_domain(f"Entrust PKI {title}"),
+                                  "source": "Entrust SmartRecruiters",
+                                  "posted": (item.get("releasedDate") or datetime.now().strftime("%Y-%m-%d"))[:10],
+                                  "summary": f"Entrust role ({loc_str}) spanning PKI infrastructure, HSM cryptography, ePassport issuance, and identity security.",
+                                  "url": f"https://smartrecruiters.com{sr['slug']}/{post_id}" if post_id else "https://entrust.com"
+                              })
+              except Exception as e:
+                  print(f"SmartRecruiters {sr['slug']} skip: {e}")
+
+          # 4. SpruceID Public Ashby JSON Feed
+          try:
+              req = urllib.request.Request("https://ashbyhq.com", headers=headers)
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  ashby = json.loads(resp.read().decode())
+                  for item in ashby.get("jobs", []):
+                      title = item.get("title", "")
+                      loc = item.get("location", "Remote")
+                      if ROLE_RE.search(title) and is_europe_relevant(loc):
+                          jobs.append({
+                              "title": title,
+                              "company": "SpruceID",
+                              "tier": "EUDI Wallet & Identity Scale-Ups",
+                              "isDirectRole": True,
+                              "country": "Remote" if "remote" in loc.lower() else detect_country(loc, "Remote"),
+                              "city": loc,
+                              "roleTrack": classify_role(title),
+                              "domain": "EUDI Wallet & eIDAS",
+                              "source": "SpruceID Ashby",
+                              "posted": (item.get("publishedAt") or datetime.now().strftime("%Y-%m-%d"))[:10],
+                              "summary": "Decentralized verifiable credentials, mDL (mobile driver's license), and EUDI-aligned open-source wallet infrastructure.",
+                              "url": item.get("jobUrl", "https://ashbyhq.com")
+                          })
+          except Exception as e:
+              print(f"SpruceID Ashby skip: {e}")
+
+          # 5. Yoti Public Workable JSON Feed
+          try:
+              req = urllib.request.Request(
+                  "https://workable.com",
+                  data=json.dumps({"query": "", "location": [], "department": [], "worktype": []}).encode(),
+                  headers={**headers, "Content-Type": "application/json"},
+                  method="POST"
+              )
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  wk = json.loads(resp.read().decode())
+                  for item in wk.get("results", []):
+                      title = item.get("title", "")
+                      if ROLE_RE.search(title):
+                          loc_obj = item.get("location") or {}
+                          city = loc_obj.get("city") or loc_obj.get("country") or "London / Hybrid"
+                          shortcode = item.get("shortcode", "")
+                          jobs.append({
+                              "title": title,
+                              "company": "Yoti",
+                              "tier": "EUDI Wallet & Identity Scale-Ups",
+                              "isDirectRole": True,
+                              "country": detect_country(city, "United Kingdom (Yoti)"),
+                              "city": city,
+                              "roleTrack": classify_role(title),
+                              "domain": "Identity Security & IAM",
+                              "source": "Yoti Workable",
+                              "posted": (item.get("published") or datetime.now().strftime("%Y-%m-%d"))[:10],
+                              "summary": "Privacy-preserving digital ID wallet, reusable identity verification, and biometric authentication operations.",
+                              "url": f"https://workable.com{shortcode}/" if shortcode else "https://workable.com"
+                          })
+          except Exception as e:
+              print(f"Yoti Workable skip: {e}")
+
+          # 6. Official RSS Feeds (TOPPAN Security, Signicat, EU Agencies, EU Remote)
           rss_sources = [
               {
                   "name": "TOPPAN Security",
@@ -147,66 +316,7 @@ jobs:
               except Exception as e:
                   print(f"Skipping {src['name']}: {e}")
 
-          # 2. SpruceID Public Ashby JSON Feed (Direct jobUrl per role)
-          try:
-              req = urllib.request.Request("https://ashbyhq.com", headers=headers)
-              with urllib.request.urlopen(req, timeout=15) as resp:
-                  ashby = json.loads(resp.read().decode())
-                  for item in ashby.get("jobs", []):
-                      title = item.get("title", "")
-                      loc = item.get("location", "Remote")
-                      if ROLE_RE.search(title) or "remote" in loc.lower():
-                          jobs.append({
-                              "title": title,
-                              "company": "SpruceID",
-                              "tier": "EUDI Wallet & Identity Scale-Ups",
-                              "isDirectRole": True,
-                              "country": "Remote" if "remote" in loc.lower() else detect_country(loc, "Remote"),
-                              "city": loc,
-                              "roleTrack": classify_role(title),
-                              "domain": "EUDI Wallet & eIDAS",
-                              "source": "SpruceID Ashby",
-                              "posted": (item.get("publishedAt") or datetime.now().strftime("%Y-%m-%d"))[:10],
-                              "summary": "Decentralized verifiable credentials, mDL (mobile driver's license), and EUDI-aligned open-source wallet infrastructure.",
-                              "url": item.get("jobUrl", "https://ashbyhq.com")
-                          })
-          except Exception as e:
-              print(f"SpruceID Ashby skip: {e}")
-
-          # 3. Yoti Public Workable JSON Feed (Direct shortcode URL per role)
-          try:
-              req = urllib.request.Request(
-                  "https://workable.com",
-                  data=json.dumps({"query": "", "location": [], "department": [], "worktype": []}).encode(),
-                  headers={**headers, "Content-Type": "application/json"},
-                  method="POST"
-              )
-              with urllib.request.urlopen(req, timeout=15) as resp:
-                  wk = json.loads(resp.read().decode())
-                  for item in wk.get("results", []):
-                      title = item.get("title", "")
-                      if ROLE_RE.search(title):
-                          loc_obj = item.get("location") or {}
-                          city = loc_obj.get("city") or loc_obj.get("country") or "London / Hybrid"
-                          shortcode = item.get("shortcode", "")
-                          jobs.append({
-                              "title": title,
-                              "company": "Yoti",
-                              "tier": "EUDI Wallet & Identity Scale-Ups",
-                              "isDirectRole": True,
-                              "country": detect_country(city, "United Kingdom (Yoti)"),
-                              "city": city,
-                              "roleTrack": classify_role(title),
-                              "domain": "Identity Security & IAM",
-                              "source": "Yoti Workable",
-                              "posted": (item.get("published") or datetime.now().strftime("%Y-%m-%d"))[:10],
-                              "summary": "Privacy-preserving digital ID wallet, reusable identity verification, and age/biometric authentication operations.",
-                              "url": f"https://workable.com{shortcode}/" if shortcode else "https://workable.com"
-                          })
-          except Exception as e:
-              print(f"Yoti Workable skip: {e}")
-
-          # 4. Arbeitnow Free European JSON API (Direct job slug URLs)
+          # 7. Arbeitnow Free European JSON API (Pages 1-4, incl. PKI / HSM / Identity)
           for page in [1, 2, 3, 4]:
               try:
                   req = urllib.request.Request(f"https://arbeitnow.com{page}", headers=headers)
@@ -251,9 +361,9 @@ jobs:
               json.dump({
                   "updated": datetime.utcnow().isoformat() + "Z",
                   "count": len(unique_jobs),
-                  "jobs": unique_jobs[:90]
+                  "jobs": unique_jobs[:120]
               }, f, indent=2, ensure_ascii=False)
-          print(f"Saved {len(unique_jobs[:90])} total jobs.")
+          print(f"Saved {len(unique_jobs[:120])} total individual jobs.")
           EOF
 
       - name: Commit updated jobs.json
@@ -261,6 +371,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add jobs.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update EU identity vendor & scale-up vacancies" && git push)
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update EU identity, PKI & vendor vacancies" && git push)
+
 
 
