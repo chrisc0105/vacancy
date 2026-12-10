@@ -2,7 +2,7 @@ name: Daily Free EU, Agencies & Malta Vacancy Collector
 
 on:
   schedule:
-    - cron: '0 6 * * *'
+    - cron: '0 6 * * *' # 06:00 UTC = 07:00 CET (Malta)
   workflow_dispatch:
 
 permissions:
@@ -16,15 +16,33 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Collect EU Identity, PKI & GovTech Vacancies
+      - name: Collect EU Identity, PKI & GovTech Vacancies + Priority Email Alert
+        env:
+          SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          ALERT_TO_EMAIL: ${{ secrets.ALERT_TO_EMAIL }}
         run: |
           python3 - << 'EOF'
-          import json, urllib.request, re
+          import json, os, urllib.request, re, smtplib, html
           import xml.etree.ElementTree as ET
           from concurrent.futures import ThreadPoolExecutor, as_completed
+          from email.mime.multipart import MIMEMultipart
+          from email.mime.text import MIMEText
           from datetime import datetime
 
-          headers = {'User-Agent': 'Mozilla/5.0 (compatible; EU-Identity-Radar/9.1)'}
+          previous_urls = set()
+          if os.path.exists("jobs.json"):
+              try:
+                  with open("jobs.json", "r", encoding="utf-8") as f:
+                      old_data = json.load(f)
+                      if isinstance(old_data, dict):
+                          for j in old_data.get("jobs", []):
+                              if isinstance(j, dict) and j.get("url"):
+                                  previous_urls.add(j["url"])
+              except Exception:
+                  pass
+
+          headers = {'User-Agent': 'Mozilla/5.0 (compatible; EU-Identity-Radar/9.2)'}
 
           ROLE_RE = re.compile(
               r'(head|director|vp|vice president|chief|cio|cto|ciso|senior|manager|program|project|delivery|operations|lead|specialist|architect|bid|consultant|product)',
@@ -34,12 +52,27 @@ jobs:
               r'(identity|eidas|wallet|passport|biometric|iam|access|trust|security|cyber|digital|card|token|credential|oauth|oidc|pki|hsm|certificate|x\.?509|qtsp|cryptograph|signature|ejbca|thales|veridos|zetes|toppan|entrust|namirial|signicat|veriff|lissi|procivis|iproov|readid|ubiqu|yoti|authlete|validated|signaturit|spruceid|onfido|digicert|keyfactor|primekey|swisssign|globalsign|sectigo|utimaco|infocert|gov|public|system|infrastructure)',
               re.I
           )
+          PRIORITY_TITLE_RE = re.compile(
+              r'\b(head|director|vp|vice president|chief|cio|cto|ciso|senior manager|programme director|program director)\b',
+              re.I
+          )
 
           TIER1_VENDORS = [
               'thales', 'veridos', 'zetes', 'toppan', 'entrust', 'namirial',
               'in groupe', 'idemia', 'bundesdruckerei', 'digicert', 'keyfactor',
               'primekey', 'swisssign', 'globalsign', 'sectigo', 'utimaco', 'infocert', 'onfido'
           ]
+
+          def get_priority_reasons(job):
+              reasons = []
+              loc_combined = f"{job.get('country', '')} {job.get('city', '')}".lower()
+              if "malta" in loc_combined:
+                  reasons.append("MALTA")
+              if job.get("country") == "Remote" or "remote" in loc_combined:
+                  reasons.append("REMOTE EU")
+              if PRIORITY_TITLE_RE.search(job.get("title", "")):
+                  reasons.append("EXECUTIVE TITLE")
+              return reasons
 
           def classify_role(title):
               t = title.lower()
@@ -134,7 +167,6 @@ jobs:
                               "summary": f"Published vacancy at {gh['company']} ({loc or 'EMEA'}) in digital identity, PKI trust services, or platform delivery.",
                               "url": item.get("absolute_url", "")
                           })
-                  print(f"GH {gh['slug']}: {len(out)}")
               except Exception as e:
                   print(f"GH {gh['slug']} skip: {e}")
               return out
@@ -155,7 +187,6 @@ jobs:
                               "summary": (item.get("descriptionPlain") or "Biometric identity verification and citizen authentication.")[:185] + "...",
                               "url": item.get("hostedUrl", "")
                           })
-                  print(f"Lever iproov: {len(out)}")
               except Exception as e:
                   print(f"Lever skip: {e}")
               return out
@@ -180,7 +211,6 @@ jobs:
                               "summary": f"Entrust opening ({loc_str}) across PKI infrastructure, HSM cryptography, ePassport issuance, and identity security.",
                               "url": f"{web_base}{post_id}"
                           })
-                  print(f"SmartRecruiters Entrust: {len(out)}")
               except Exception as e:
                   print(f"Entrust skip: {e}")
               return out
@@ -206,7 +236,6 @@ jobs:
                               "summary": f"Published opening at {wk_cfg['company']} ({city}) in digital trust, PKI/CA operations, and reusable identity.",
                               "url": f"{web_base}{shortcode}/"
                           })
-                  print(f"Workable {wk_cfg['slug']}: {len(out)}")
               except Exception as e:
                   print(f"Workable {wk_cfg['slug']} skip: {e}")
               return out
@@ -228,7 +257,6 @@ jobs:
                               "summary": "Verifiable credentials, mobile driver's licenses (mDL), and EUDI-aligned open-source wallet infrastructure.",
                               "url": item.get("jobUrl", "")
                           })
-                  print(f"Ashby spruceid: {len(out)}")
               except Exception as e:
                   print(f"SpruceID skip: {e}")
               return out
@@ -253,7 +281,6 @@ jobs:
                           "posted": pub_date, "summary": (desc_clean[:185] + "...") if len(desc_clean) > 185 else desc_clean,
                           "url": link
                       })
-                  print(f"RSS {src['name']}: {len(out)}")
               except Exception as e:
                   print(f"RSS {src['name']} skip: {e}")
               return out
@@ -281,7 +308,6 @@ jobs:
                               "summary": (desc_clean[:185] + "...") if len(desc_clean) > 185 else desc_clean,
                               "url": item.get("url", "")
                           })
-                  print(f"Arbeitnow p{page}: {len(out)}")
               except Exception as e:
                   print(f"Arbeitnow p{page} skip: {e}")
               return out
@@ -328,7 +354,65 @@ jobs:
                   "count": len(final_jobs),
                   "jobs": final_jobs
               }, f, indent=2, ensure_ascii=False)
-          print(f"TOTAL SAVED: {len(final_jobs)}")
+
+          new_jobs = [j for j in final_jobs if j["url"] not in previous_urls]
+          priority_new_jobs = [(j, get_priority_reasons(j)) for j in new_jobs if get_priority_reasons(j)]
+          print(f"TOTAL SAVED: {len(final_jobs)} | NEW TODAY: {len(new_jobs)} | PRIORITY ALERTS: {len(priority_new_jobs)}")
+
+          smtp_user = os.environ.get("SMTP_EMAIL", "").strip()
+          smtp_pass = os.environ.get("SMTP_PASSWORD", "").strip()
+          alert_to = os.environ.get("ALERT_TO_EMAIL", "").strip() or smtp_user
+
+          if priority_new_jobs and smtp_user and smtp_pass:
+              try:
+                  is_outlook = any(d in smtp_user.lower() for d in ["@outlook.", "@hotmail.", "@live."])
+                  smtp_host = build_url("", "smtp", "office365.com", "").replace("://", "") if is_outlook else build_url("", "smtp", "gmail.com", "").replace("://", "")
+
+                  msg = MIMEMultipart("alternative")
+                  msg["Subject"] = f"[Priority Vacancy Alert] {len(priority_new_jobs)} High-Match EU / Malta Role(s) ({datetime.now().strftime('%d %b %Y')})"
+                  msg["From"] = f"EU Identity Radar <{smtp_user}>"
+                  msg["To"] = alert_to
+
+                  text_lines = [f"{len(priority_new_jobs)} new HIGH-PRIORITY vacancies found:\n"]
+                  html_cards = []
+                  for j, reasons in priority_new_jobs[:25]:
+                      reason_str = " • ".join(reasons)
+                      text_lines.append(f"- [{reason_str}] {j['title']} | {j['company']} ({j['city']})\n  {j['url']}\n")
+                      html_cards.append(f"""
+                        <div style="border:1px solid #cbd5e1;border-radius:10px;padding:15px;margin-bottom:14px;background:#ffffff;">
+                          <div style="margin-bottom:6px;">
+                            <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:#dcfce7;color:#166534;font-size:11px;font-weight:bold;">{html.escape(reason_str)}</span>
+                            <span style="font-size:11px;font-weight:bold;color:#0891b2;text-transform:uppercase;margin-left:6px;">{html.escape(j['domain'])}</span>
+                          </div>
+                          <div style="font-size:16px;font-weight:bold;color:#0f172a;margin:4px 0;">{html.escape(j['title'])}</div>
+                          <div style="font-size:13px;color:#059669;font-weight:600;">{html.escape(j['company'])} <span style="color:#64748b;font-weight:normal;">&bull; {html.escape(j['city'])}</span></div>
+                          <p style="font-size:13px;color:#334155;margin:8px 0 12px;">{html.escape(j['summary'])}</p>
+                          <a href="{html.escape(j['url'])}" style="display:inline-block;padding:8px 14px;background:#0891b2;color:#ffffff;text-decoration:none;border-radius:6px;font-size:12px;font-weight:bold;">Open Vacancy &rarr;</a>
+                        </div>
+                      """)
+
+                  html_body = f"""
+                  <html><body style="font-family:Arial,sans-serif;background:#f1f5f9;padding:20px;color:#0f172a;">
+                    <div style="max-width:640px;margin:0 auto;">
+                      <h2 style="margin:0 0 6px;color:#0f172a;">High-Priority EU &amp; Malta Vacancy Alert</h2>
+                      <p style="margin:0 0 18px;font-size:14px;color:#475569;">
+                        <strong>{len(priority_new_jobs)} high-priority match(es)</strong> out of {len(new_jobs)} total new roles added today:
+                      </p>
+                      {''.join(html_cards)}
+                    </div>
+                  </body></html>
+                  """
+
+                  msg.attach(MIMEText("\n".join(text_lines), "plain", "utf-8"))
+                  msg.attach(MIMEText(html_body, "html", "utf-8"))
+
+                  with smtplib.SMTP(smtp_host, 587, timeout=10) as server:
+                      server.starttls()
+                      server.login(smtp_user, smtp_pass)
+                      server.sendmail(smtp_user, [alert_to], msg.as_string())
+                  print(f"Email alert sent to {alert_to}")
+              except Exception as mail_err:
+                  print(f"Email step warning (non-fatal): {mail_err}")
           EOF
 
       - name: Commit updated jobs.json
