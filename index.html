@@ -165,7 +165,7 @@
     /* Vendor Quick Links Strip */
     .vendor-strip {
       margin-top: 1rem;
-      padding: 0.9rem 1.1rem;
+      padding: 0.85rem 1.1rem;
       background: rgba(15, 22, 41, 0.65);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -274,13 +274,14 @@
     .apply-link {
       padding: 0.46rem 0.88rem;
       border-radius: 8px;
-      background: #1e293b;
+      background: var(--cyan-btn);
       color: #fff;
       font-weight: 600;
       text-decoration: none;
       transition: background 0.15s;
+      white-space: nowrap;
     }
-    .apply-link:hover { background: var(--cyan-btn); }
+    .apply-link:hover { background: var(--cyan-btn-hover); }
     .empty-state {
       grid-column: 1 / -1;
       text-align: center;
@@ -297,7 +298,7 @@
   <header class="topbar">
     <div class="container topbar-inner">
       <div>
-        <span class="eyebrow">Executive Vacancy Radar &bull; Citizen ID Vendors, EUDI Ecosystem &amp; EU Agencies</span>
+        <span class="eyebrow">Executive Vacancy Radar &bull; Individual Published Vacancies Only</span>
         <h1>Digital Identity, Wallets &amp; IT Leadership</h1>
       </div>
       <div class="header-actions">
@@ -311,9 +312,9 @@
     <!-- KPI Cards -->
     <div class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-label">Filtered Vacancies</div>
+        <div class="kpi-label">Matching Vacancies</div>
         <div id="kpiTotal" class="kpi-value">0</div>
-        <div class="kpi-sub">Matching current criteria</div>
+        <div class="kpi-sub">Individual published postings</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Tier-1 ID &amp; Token Vendors</div>
@@ -335,7 +336,7 @@
     <!-- Quick Focus Pills -->
     <div class="pills-bar">
       <span style="font-size: 0.76rem; color: var(--text-muted);">Quick Filter:</span>
-      <button onclick="resetFilters()" class="pill">All Roles</button>
+      <button onclick="resetFilters()" class="pill">All Vacancies</button>
       <button onclick="quickTier('Tier-1 Citizen ID & Tokens')" class="pill pill-purple">Tier-1 ID Vendors</button>
       <button onclick="quickTier('EUDI Wallet & Identity Scale-Ups')" class="pill pill-purple">EUDI &amp; VC Scale-Ups</button>
       <button onclick="quickCountry('Malta')" class="pill">Malta</button>
@@ -399,28 +400,27 @@
 
       <div>
         <label for="searchInput">Vendor / Keyword Search</label>
-        <input id="searchInput" class="input-field" oninput="renderDashboard()" type="text" placeholder="e.g. Ubiqu, Yoti, Authlete, SpruceID..." />
+        <input id="searchInput" class="input-field" oninput="renderDashboard()" type="text" placeholder="e.g. MDIA, EUSPA, TOPPAN, eIDAS..." />
       </div>
     </div>
 
     <!-- Direct Vendor Career Portals -->
     <div class="vendor-strip">
-      <strong style="color: var(--text-muted); margin-right: 0.25rem;">Tier-1 ID &amp; Tokens:</strong>
+      <strong style="color: var(--text-muted); margin-right: 0.25rem;">Manual Vendor Portals:</strong>
       <a href="https://thalesgroup.com" target="_blank" rel="noopener noreferrer" class="vendor-link">Thales</a>
-      <a href="https://teamtailor.com" target="_blank" rel="noopener noreferrer" class="vendor-link">TOPPAN Security (MT/FR)</a>
-      <a href="https://veridos.com" target="_blank" rel="noopener noreferrer" class="vendor-link">Veridos (G+D)</a>
+      <a href="https://teamtailor.com" target="_blank" rel="noopener noreferrer" class="vendor-link">TOPPAN Security</a>
+      <a href="https://veridos.com" target="_blank" rel="noopener noreferrer" class="vendor-link">Veridos</a>
       <a href="https://zetes.com" target="_blank" rel="noopener noreferrer" class="vendor-link">Zetes ID</a>
       <a href="https://ingroupe.com" target="_blank" rel="noopener noreferrer" class="vendor-link">IN Groupe</a>
       <a href="https://entrust.com" target="_blank" rel="noopener noreferrer" class="vendor-link">Entrust</a>
       <a href="https://namirial.com" target="_blank" rel="noopener noreferrer" class="vendor-link">Namirial</a>
       <span style="color: var(--text-dim); margin: 0 0.2rem;">|</span>
-      <strong style="color: var(--cyan); margin-right: 0.25rem;">EUDI &amp; VC Ecosystem:</strong>
-      <a href="https://ubiqu.com/career/" target="_blank" rel="noopener noreferrer" class="vendor-link scaleup">Ubiqu</a>
-      <a href="https://apply.workable.com/yoti/" target="_blank" rel="noopener noreferrer" class="vendor-link scaleup">Yoti</a>
+      <a href="https://ubiqu.com" target="_blank" rel="noopener noreferrer" class="vendor-link scaleup">Ubiqu</a>
+      <a href="https://workable.com" target="_blank" rel="noopener noreferrer" class="vendor-link scaleup">Yoti</a>
       <a href="https://authlete.com" target="_blank" rel="noopener noreferrer" class="vendor-link scaleup">Authlete</a>
-      <a href="https://validatedid.com" target="_blank" rel="noopener noreferrer" class="vendor-link scaleup">Validated ID (Signaturit)</a>
+      <a href="https://validatedid.com" target="_blank" rel="noopener noreferrer" class="vendor-link scaleup">Validated ID</a>
       <a href="https://ashbyhq.com" target="_blank" rel="noopener noreferrer" class="vendor-link scaleup">SpruceID</a>
-      <a href="https://teamtailor.com" target="_blank" rel="noopener noreferrer" class="vendor-link scaleup">Signicat / ReadID</a>
+      <a href="https://teamtailor.com" target="_blank" rel="noopener noreferrer" class="vendor-link scaleup">Signicat</a>
       <a href="https://veriff.com" target="_blank" rel="noopener noreferrer" class="vendor-link scaleup">Veriff</a>
       <a href="https://lissi.id" target="_blank" rel="noopener noreferrer" class="vendor-link scaleup">Lissi</a>
       <a href="https://procivis.ch" target="_blank" rel="noopener noreferrer" class="vendor-link scaleup">Procivis</a>
@@ -433,10 +433,10 @@
   </main>
 
   <script>
-    const SAVED_KEY = "eu_radar_shortlist_v3";
+    const SAVED_KEY = "eu_radar_shortlist_v5";
 
-    const BASELINE_EU_ROLES = [
-      // Malta & EU Public Sector
+    // Only individual verified vacancies (no generic talent pool placeholders)
+    const VERIFIED_INDIVIDUAL_VACANCIES = [
       {
         id: "mdia-eudi-head",
         title: "Head (EU Digital Identity Wallet)",
@@ -446,269 +446,28 @@
         city: "Birkirkara, Malta",
         roleTrack: "Head of IT",
         domain: "EUDI Wallet & eIDAS",
-        source: "Malta Public Sector",
+        source: "Jobhound Malta",
         posted: "Active Call",
         summary: "Directs tendering, architecture, security compliance, and operation of Malta's EUDI Wallet under Regulation (EU) 2024/1183.",
         url: "https://jobhound.mt"
       },
       {
-        id: "mhas-senior-pm",
-        title: "Senior Manager (Project Management)",
-        company: "Ministry for Home Affairs and Security",
+        id: "euspa-sec-mgr",
+        title: "Operations Security Manager",
+        company: "EU Agency for the Space Programme (EUSPA)",
         tier: "Public Sector & EU Agencies",
-        country: "Malta",
-        city: "Valletta, Malta",
-        roleTrack: "Program & Project Management",
+        country: "Czechia",
+        city: "Prague, Czechia",
+        roleTrack: "Identity & Security",
         domain: "Executive IT & GovTech",
-        source: "recruitment.gov.mt",
-        posted: "Closing Dec 14, 2026",
-        summary: "Senior project leadership within the Department of Police (Salary Scale 5 plus allowances).",
-        url: "https://recruitment.gov.mt"
-      },
-      // Tier-1 Citizen ID & Physical/Digital Token Providers
-      {
-        id: "toppan-malta-sec",
-        title: "Security Operations & Compliance Specialist / Malta Solutions",
-        company: "TOPPAN Security",
-        tier: "Tier-1 Citizen ID & Tokens",
-        country: "Malta",
-        city: "Malta (Hybrid)",
-        roleTrack: "Identity & Security",
-        domain: "Citizen ID & Passports",
-        source: "TOPPAN Careers",
-        posted: "Active Portal",
-        summary: "Supports mission-critical citizen identity document issuance, biometric authentication, and security operations in Malta.",
-        url: "https://teamtailor.com"
-      },
-      {
-        id: "thales-dis-pm",
-        title: "Digital Identity & Security (DIS) Program / Delivery Leadership",
-        company: "Thales Group",
-        tier: "Tier-1 Citizen ID & Tokens",
-        country: "France",
-        city: "Meudon / Paris / EU Hubs",
-        roleTrack: "Delivery & Operations",
-        domain: "Citizen ID & Passports",
-        source: "Thales Careers",
-        posted: "Vendor Career Hub",
-        summary: "Oversees biometric passports, national eID smartcards, border control systems, and mobile civil ID wallets across EMEA.",
-        url: "https://thalesgroup.com"
-      },
-      {
-        id: "veridos-gd-delivery",
-        title: "Identity Solutions Delivery & Project Management",
-        company: "Veridos (Giesecke+Devrient & Bundesdruckerei JV)",
-        tier: "Tier-1 Citizen ID & Tokens",
-        country: "Germany",
-        city: "Berlin / Munich / Athens",
-        roleTrack: "Program & Project Management",
-        domain: "Citizen ID & Passports",
-        source: "Veridos Careers",
-        posted: "Vendor Career Hub",
-        summary: "Delivers integrated ePassport, national ID card, automated border control, and citizen verification platforms.",
-        url: "https://veridos.com"
-      },
-      {
-        id: "zetes-id-b2g",
-        title: "People ID & Border Solutions Delivery / Project Leadership",
-        company: "Zetes ID (Panasonic Group)",
-        tier: "Tier-1 Citizen ID & Tokens",
-        country: "Belgium",
-        city: "Brussels, Belgium",
-        roleTrack: "Delivery & Operations",
-        domain: "Citizen ID & Passports",
-        source: "Zetes Careers",
-        posted: "Vendor Career Hub",
-        summary: "Manages B2G biometric voter registration, electronic ID cards, passports, and trust service rollouts across 23 EMEA countries.",
-        url: "https://zetes.com"
-      },
-      {
-        id: "ingroupe-citizen-id",
-        title: "Citizen Identity & Trust Solutions Program Leadership",
-        company: "IN Groupe",
-        tier: "Tier-1 Citizen ID & Tokens",
-        country: "France",
-        city: "Paris / Douai, France",
-        roleTrack: "Program & Project Management",
-        domain: "Citizen ID & Passports",
-        source: "IN Groupe Careers",
-        posted: "Vendor Career Hub",
-        summary: "Leads sovereign credential issuance, optical/electronic security components, and digital identity verification platforms.",
-        url: "https://ingroupe.com"
-      },
-      {
-        id: "entrust-iam-id",
-        title: "Citizen Identity Orchestration & PKI / Card Issuance Leadership",
-        company: "Entrust",
-        tier: "Tier-1 Citizen ID & Tokens",
-        country: "Remote",
-        city: "EMEA / Remote Europe",
-        roleTrack: "Identity & Security",
-        domain: "Identity Security & IAM",
-        source: "Entrust Careers",
-        posted: "Vendor Career Hub",
-        summary: "Delivers physical/digital credential issuance, PKI lifecycle management, and identity-centric security for governments.",
-        url: "https://entrust.com"
-      },
-      {
-        id: "namirial-qtsp-eidas",
-        title: "Digital Trust, QTSP & EUDI Wallet Delivery Leadership",
-        company: "Namirial",
-        tier: "Tier-1 Citizen ID & Tokens",
-        country: "Italy",
-        city: "Senigallia / Milan / Remote EU",
-        roleTrack: "Delivery & Operations",
-        domain: "EUDI Wallet & eIDAS",
-        source: "Namirial Careers",
-        posted: "Vendor Career Hub",
-        summary: "Scales eIDAS Qualified Trust Services, digital onboarding, e-signatures, and European Digital Identity Wallet integrations.",
-        url: "https://namirial.com"
-      },
-      // Smaller / Specialized Digital Identity & EUDI Ecosystem Players
-      {
-        id: "ubiqu-eid-delft",
-        title: "EUDI Wallet & Sovereign Authentication Solutions (Ubiqu)",
-        company: "Ubiqu",
-        tier: "EUDI Wallet & Identity Scale-Ups",
-        country: "Netherlands",
-        city: "Delft, Netherlands (Hybrid)",
-        roleTrack: "Delivery & Operations",
-        domain: "EUDI Wallet & eIDAS",
-        source: "Ubiqu Careers",
-        posted: "Ecosystem Portal",
-        summary: "Builds eIDAS High remote authentication and EUDI Wallet infrastructure for European governments and banks.",
-        url: "https://ubiqu.com/career/"
-      },
-      {
-        id: "yoti-it-ops",
-        title: "Senior IT Operations & Digital ID Verification Leadership",
-        company: "Yoti",
-        tier: "EUDI Wallet & Identity Scale-Ups",
-        country: "United Kingdom (Yoti)",
-        city: "London / Hybrid Europe",
-        roleTrack: "Head of IT",
-        domain: "Identity Security & IAM",
-        source: "Yoti Careers",
-        posted: "Active Portal",
-        summary: "Operates privacy-preserving reusable Digital ID wallets, biometric age verification, and e-signature services.",
-        url: "https://apply.workable.com/yoti/"
-      },
-      {
-        id: "authlete-oidc-vci",
-        title: "OAuth / OpenID4VCI & Financial-Grade Identity API Delivery",
-        company: "Authlete",
-        tier: "EUDI Wallet & Identity Scale-Ups",
-        country: "Remote",
-        city: "Remote Europe / London",
-        roleTrack: "Delivery & Operations",
-        domain: "EUDI Wallet & eIDAS",
-        source: "Authlete Careers",
-        posted: "Ecosystem Portal",
-        summary: "Provides core OpenID for Verifiable Credential Issuance (OpenID4VCI) and FAPI authorization engines powering digital wallets.",
-        url: "https://authlete.com"
-      },
-      {
-        id: "validated-id-signaturit",
-        title: "EUDI Wallet (VIDwallet) & Digital Trust Program Leadership",
-        company: "Validated ID (Signaturit Group)",
-        tier: "EUDI Wallet & Identity Scale-Ups",
-        country: "Spain",
-        city: "Barcelona / Madrid / Hybrid EU",
-        roleTrack: "Program & Project Management",
-        domain: "EUDI Wallet & eIDAS",
-        source: "Validated ID Careers",
-        posted: "Ecosystem Portal",
-        summary: "Delivers Self-Sovereign Identity (VIDchain), EUDI Wallet pilots, and qualified electronic signature services across Europe.",
-        url: "https://validatedid.com"
-      },
-      {
-        id: "spruceid-fd-pm",
-        title: "Forward Deployed Product / Program Manager – Digital Credentials",
-        company: "SpruceID",
-        tier: "EUDI Wallet & Identity Scale-Ups",
-        country: "Remote",
-        city: "100% Remote",
-        roleTrack: "Program & Project Management",
-        domain: "EUDI Wallet & eIDAS",
-        source: "SpruceID Ashby",
-        posted: "Active Portal",
-        summary: "Deploys open-source mobile driver's licenses (mDL), verifiable credentials, and government wallet infrastructure.",
-        url: "https://ashbyhq.com"
-      },
-      {
-        id: "signicat-readid-ops",
-        title: "Digital Identity & ReadID Cloud Delivery / Operations",
-        company: "Signicat (incl. ReadID / Inverid)",
-        tier: "EUDI Wallet & Identity Scale-Ups",
-        country: "Netherlands",
-        city: "Enschede / Rotterdam / Hybrid EU",
-        roleTrack: "Delivery & Operations",
-        domain: "EUDI Wallet & eIDAS",
-        source: "Signicat Careers",
-        posted: "Active Portal",
-        summary: "Builds NFC passport/eID verification (ReadID), eID orchestration, and EUDI Wallet compliance across European banks and governments.",
-        url: "https://teamtailor.com"
-      },
-      {
-        id: "lissi-eudi-wallet",
-        title: "EUDI Wallet Infrastructure & Solutions Delivery",
-        company: "Lissi GmbH",
-        tier: "EUDI Wallet & Identity Scale-Ups",
-        country: "Germany",
-        city: "Frankfurt / Berlin / Hybrid",
-        roleTrack: "Program & Project Management",
-        domain: "EUDI Wallet & eIDAS",
-        source: "Lissi Careers",
-        posted: "Active Portal",
-        summary: "Deploys production EUDI Wallet connectors and verifiable credential infrastructure for European banks and institutions.",
-        url: "https://lissi.id"
-      },
-      {
-        id: "procivis-cee-public",
-        title: "Public Sector Digital Identity & Verifiable Credentials Lead",
-        company: "Procivis AG",
-        tier: "EUDI Wallet & Identity Scale-Ups",
-        country: "Remote",
-        city: "Zurich / Remote Europe",
-        roleTrack: "Program & Project Management",
-        domain: "EUDI Wallet & eIDAS",
-        source: "Procivis Careers",
-        posted: "Active Portal",
-        summary: "Implements eIDAS 2.0 / EUDI Wallet ecosystems and decentralized government credential frameworks.",
-        url: "https://procivis.ch"
-      },
-      // EU Agencies
-      {
-        id: "eulisa-ops-head",
-        title: "Head of Operations & Large-Scale IT Systems",
-        company: "EU Agency for Large-Scale IT Systems (eu-LISA)",
-        tier: "Public Sector & EU Agencies",
-        country: "Estonia (eu-LISA)",
-        city: "Tallinn, Estonia / Strasbourg",
-        roleTrack: "Delivery & Operations",
-        domain: "Citizen ID & Passports",
-        source: "eu-LISA Careers",
-        posted: "Agency Portal",
-        summary: "Manages operational delivery of Entry/Exit System (EES), ETIAS, SIS, and Eurodac biometric citizen identity systems.",
-        url: "https://europa.eu"
-      },
-      {
-        id: "enisa-eidas-lead",
-        title: "Head of Unit / Senior Cybersecurity & eIDAS Specialist",
-        company: "EU Agency for Cybersecurity (ENISA)",
-        tier: "Public Sector & EU Agencies",
-        country: "Greece (ENISA)",
-        city: "Athens / Heraklion, Greece",
-        roleTrack: "Identity & Security",
-        domain: "EUDI Wallet & eIDAS",
-        source: "ENISA Careers",
-        posted: "Agency Portal",
-        summary: "Leads EU cybersecurity certification, trust services, and EUDI Wallet security frameworks across Member States.",
+        source: "EUSPA Official Portal",
+        posted: "Active Call",
+        summary: "Oversees operational security frameworks, accreditation, and high-assurance service continuity across EU-wide infrastructure.",
         url: "https://europa.eu"
       }
     ];
 
-    let allJobs = [...BASELINE_EU_ROLES];
+    let allJobs = [...VERIFIED_INDIVIDUAL_VACANCIES];
     let savedOnly = false;
 
     function getSavedIds() {
@@ -777,7 +536,7 @@
       const meta = document.getElementById("feedMeta");
       badge.textContent = "Syncing...";
 
-      let merged = [...BASELINE_EU_ROLES];
+      let merged = [...VERIFIED_INDIVIDUAL_VACANCIES];
 
       try {
         const localRes = await fetch("./jobs.json?t=" + Date.now());
@@ -785,6 +544,8 @@
           const localData = await localRes.json();
           if (Array.isArray(localData.jobs)) {
             localData.jobs.forEach((j, idx) => {
+              // Exclude any non-specific listings if present
+              if (j.isDirectRole === false) return;
               merged.push({
                 ...j,
                 id: j.id || `gh-${idx}-${(j.title || "").slice(0, 12)}`,
@@ -798,14 +559,14 @@
 
       const seen = new Set();
       allJobs = merged.filter(job => {
-        const key = `${job.title.toLowerCase()}|${job.company.toLowerCase()}`;
+        const key = `${job.title.toLowerCase()}|${job.url}`;
         if (seen.has(key)) return false;
         seen.add(key);
         return true;
       });
 
-      badge.textContent = `${allJobs.length} Roles Active`;
-      meta.textContent = `Last synced at ${new Date().toLocaleTimeString()} • Covering Tier-1 Citizen ID Providers, EUDI & VC Scale-Ups (Ubiqu, Yoti, Authlete, Validated ID, SpruceID), Malta & EU Agencies.`;
+      badge.textContent = `${allJobs.length} Individual Vacancies`;
+      meta.textContent = `Last synced at ${new Date().toLocaleTimeString()} • Showing only individual published vacancies (generic talent pools excluded).`;
       renderDashboard();
     }
 
@@ -834,7 +595,7 @@
 
       const grid = document.getElementById("jobsGrid");
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="empty-state">No vacancies match your current filters. Click <strong>All Roles</strong> above or clear your keyword search.</div>`;
+        grid.innerHTML = `<div class="empty-state">No individual vacancies match your current filters. Click <strong>All Vacancies</strong> above or run your GitHub Actions workflow to fetch today's latest postings.</div>`;
         return;
       }
 
@@ -862,7 +623,7 @@
           </div>
           <div class="card-footer">
             <span><strong>${job.source}</strong> &bull; ${job.posted}</span>
-            <a href="${job.url}" target="_blank" rel="noopener noreferrer" class="apply-link">View Role &rarr;</a>
+            <a href="${job.url}" target="_blank" rel="noopener noreferrer" class="apply-link">View Vacancy &rarr;</a>
           </div>
         </article>
       `}).join("");
