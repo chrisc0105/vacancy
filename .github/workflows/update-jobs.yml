@@ -2,8 +2,8 @@ name: Daily Free EU, Agencies & Malta Vacancy Collector
 
 on:
   schedule:
-    - cron: '0 6 * * *' # Runs daily at 06:00 UTC (07:00 CET)
-  workflow_dispatch: # Allows manual 1-click run in GitHub Actions tab
+    - cron: '0 6 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch EU Agencies RSS, Remote EU RSS & Open APIs
+      - name: Fetch Identity Vendors, EU Agencies & Open EU Feeds
         run: |
           python3 - << 'EOF'
           import json, urllib.request, re
@@ -22,14 +22,14 @@ jobs:
           from datetime import datetime
 
           jobs = []
-          headers = {'User-Agent': 'Mozilla/5.0 (compatible; EU-Vacancy-Tracker/1.0)'}
+          headers = {'User-Agent': 'Mozilla/5.0 (compatible; EU-Identity-Radar/2.0)'}
 
           ROLE_RE = re.compile(
-              r'(head|director|vp|vice president|chief|cio|cto|ciso|senior.*manager|program|project|delivery|operations|lead|sector)',
+              r'(head|director|vp|vice president|chief|cio|cto|ciso|senior.*manager|program|project|delivery|operations|lead|specialist|bid manager)',
               re.I
           )
           DOMAIN_RE = re.compile(
-              r'(identity|eidas|wallet|passport|biometric|iam|access|trust|security|cyber|it|digital|system|border|gov|public|data)',
+              r'(identity|eidas|wallet|passport|biometric|iam|access|trust|security|cyber|digital|card|token|credential|thales|veridos|zetes|toppan|entrust|namirial|signicat|veriff|lissi|procivis|iproov|readid)',
               re.I
           )
 
@@ -37,59 +37,74 @@ jobs:
               t = title.lower()
               if any(k in t for k in ['head of it', 'cio', 'cto', 'head of unit', 'head of sector']):
                   return 'Head of IT'
-              if any(k in t for k in ['delivery', 'operations', 'service']):
+              if any(k in t for k in ['delivery', 'operations', 'service', 'bid manager']):
                   return 'Delivery & Operations'
-              if any(k in t for k in ['security', 'ciso', 'iam', 'cyber']):
+              if any(k in t for k in ['security', 'ciso', 'iam', 'cyber', 'compliance']):
                   return 'Identity & Security'
               return 'Program & Project Management'
 
           def classify_domain(text):
               t = text.lower()
-              if any(k in t for k in ['wallet', 'eidas']):
+              if any(k in t for k in ['wallet', 'eidas', 'credential', 'lissi', 'procivis', 'gataca']):
                   return 'EUDI Wallet & eIDAS'
-              if any(k in t for k in ['passport', 'citizen', 'eid', 'biometric', 'eu-lisa', 'border']):
+              if any(k in t for k in ['passport', 'citizen', 'eid', 'biometric', 'eu-lisa', 'card', 'toppan', 'veridos', 'zetes', 'in groupe', 'thales']):
                   return 'Citizen ID & Passports'
-              if any(k in t for k in ['iam', 'access', 'identity', 'security', 'enisa']):
+              if any(k in t for k in ['iam', 'access', 'identity', 'security', 'enisa', 'entrust', 'namirial', 'signicat', 'veriff', 'iproov']):
                   return 'Identity Security & IAM'
               return 'Executive IT & GovTech'
 
           def detect_country(text, default_country="Belgium"):
               t = text.lower()
-              if 'malta' in t or 'valletta' in t or 'sliema' in t or 'birkirkara' in t:
+              if any(k in t for k in ['malta', 'valletta', 'sliema', 'birkirkara']):
                   return 'Malta'
-              if 'tallinn' in t or 'estonia' in t or 'eu-lisa' in t:
+              if any(k in t for k in ['tallinn', 'estonia', 'eu-lisa']):
                   return 'Estonia (eu-LISA)'
-              if 'strasbourg' in t or 'paris' in t or 'france' in t:
+              if any(k in t for k in ['athens', 'heraklion', 'greece', 'enisa']):
+                  return 'Greece (ENISA)'
+              if any(k in t for k in ['paris', 'strasbourg', 'france', 'courbevoie']):
                   return 'France'
-              if 'prague' in t or 'czech' in t or 'euspa' in t:
+              if any(k in t for k in ['prague', 'czech', 'euspa']):
                   return 'Czechia'
-              if 'germany' in t or 'berlin' in t or 'munich' in t or 'frankfurt' in t:
+              if any(k in t for k in ['germany', 'berlin', 'munich', 'frankfurt', 'hamburg']):
                   return 'Germany'
-              if 'netherlands' in t or 'amsterdam' in t or 'hague' in t:
+              if any(k in t for k in ['netherlands', 'amsterdam', 'rotterdam', 'enschede']):
                   return 'Netherlands'
+              if any(k in t for k in ['italy', 'senigallia', 'milan', 'rome', 'namirial']):
+                  return 'Italy'
+              if any(k in t for k in ['belgium', 'brussels']):
+                  return 'Belgium'
               if 'remote' in t:
                   return 'Remote'
               return default_country
 
-          # 1. Official RSS Feeds (EU Agencies Network + EU Remote Jobs + KeepMePosted attempt)
           rss_sources = [
               {
+                  "name": "TOPPAN Security",
+                  "url": "https://teamtailor.com",
+                  "tier": "Tier-1 Citizen ID & Tokens",
+                  "default_country": "Malta",
+                  "strict_filter": False
+              },
+              {
+                  "name": "Signicat / ReadID",
+                  "url": "https://teamtailor.com",
+                  "tier": "EUDI Wallet & Identity Scale-Ups",
+                  "default_country": "Netherlands",
+                  "strict_filter": False
+              },
+              {
                   "name": "EU Agencies Network (EUAN)",
-                  "url": "https://agencies-network.europa.eu/node/144/rss_en",
+                  "url": "https://europa.eu",
+                  "tier": "Public Sector & EU Agencies",
                   "default_country": "Belgium",
-                  "strict_domain": False  # Keep all senior/IT/security roles from EU agencies
+                  "strict_filter": True
               },
               {
                   "name": "EU Remote Jobs RSS",
                   "url": "https://euremotejobs.com",
+                  "tier": "EUDI Wallet & Identity Scale-Ups",
                   "default_country": "Remote",
-                  "strict_domain": True
-              },
-              {
-                  "name": "KeepMePosted Malta Feed",
-                  "url": "https://keepmeposted.com.mt",
-                  "default_country": "Malta",
-                  "strict_domain": True
+                  "strict_filter": True
               }
           ]
 
@@ -97,30 +112,27 @@ jobs:
               try:
                   req = urllib.request.Request(src["url"], headers=headers)
                   with urllib.request.urlopen(req, timeout=20) as resp:
-                      xml_bytes = resp.read()
-                      root = ET.fromstring(xml_bytes)
+                      root = ET.fromstring(resp.read())
                       for item in root.findall(".//item"):
                           title = (item.findtext("title") or "").strip()
                           link = (item.findtext("link") or "").strip()
                           desc_raw = item.findtext("description") or ""
-                          desc_clean = re.sub(r'<[^<]+?>', ' ', desc_raw)
-                          desc_clean = re.sub(r'\s+', ' ', desc_clean).strip()
+                          desc_clean = re.sub(r'\s+', ' ', re.sub(r'<[^<]+?>', ' ', desc_raw)).strip()
                           pub_date = (item.findtext("pubDate") or datetime.now().strftime("%Y-%m-%d"))[:16]
-
                           combined = f"{title} {desc_clean}"
-                          if not ROLE_RE.search(title):
-                              continue
-                          if src["strict_domain"] and not DOMAIN_RE.search(combined):
+
+                          if src["strict_filter"] and not (ROLE_RE.search(title) and DOMAIN_RE.search(combined)):
                               continue
 
                           country = detect_country(combined, src["default_country"])
                           jobs.append({
                               "title": title,
                               "company": src["name"],
+                              "tier": src["tier"],
                               "country": country,
                               "city": country,
                               "roleTrack": classify_role(title),
-                              "domain": classify_domain(combined),
+                              "domain": classify_domain(f"{src['name']} {combined}"),
                               "source": src["name"],
                               "posted": pub_date,
                               "summary": (desc_clean[:185] + "...") if len(desc_clean) > 185 else desc_clean,
@@ -129,24 +141,25 @@ jobs:
               except Exception as e:
                   print(f"Skipping {src['name']}: {e}")
 
-          # 2. Arbeitnow Free European JSON API (Pages 1-3)
-          for page in [1, 2, 3]:
+          for page in [1, 2, 3, 4]:
               try:
                   req = urllib.request.Request(f"https://arbeitnow.com{page}", headers=headers)
                   with urllib.request.urlopen(req, timeout=15) as resp:
                       data = json.loads(resp.read().decode())
                       for item in data.get("data", []):
                           title = item.get("title", "")
-                          desc_clean = re.sub(r'<[^<]+?>', ' ', item.get("description", ""))
-                          desc_clean = re.sub(r'\s+', ' ', desc_clean).strip()
-                          combined = f"{title} {desc_clean}"
+                          company = item.get("company_name", "EU Employer")
+                          desc_clean = re.sub(r'\s+', ' ', re.sub(r'<[^<]+?>', ' ', item.get("description", ""))).strip()
+                          combined = f"{title} {company} {desc_clean}"
 
                           if ROLE_RE.search(title) and DOMAIN_RE.search(combined):
                               loc = item.get("location", "Europe")
-                              country = "Remote" if item.get("remote") else detect_country(loc, "Germany")
+                              country = "Remote" if item.get("remote") else detect_country(f"{loc} {company}", "Germany")
+                              is_tier1 = any(v in combined.lower() for v in ['thales', 'veridos', 'zetes', 'toppan', 'entrust', 'namirial', 'in groupe', 'idemia', 'bundesdruckerei'])
                               jobs.append({
                                   "title": title,
-                                  "company": item.get("company_name", "EU Employer"),
+                                  "company": company,
+                                  "tier": "Tier-1 Citizen ID & Tokens" if is_tier1 else "EUDI Wallet & Identity Scale-Ups",
                                   "country": country,
                                   "city": loc,
                                   "roleTrack": classify_role(title),
@@ -159,11 +172,10 @@ jobs:
               except Exception as e:
                   print(f"Arbeitnow page {page} error: {e}")
 
-          # Deduplicate by normalized title + url
           seen = set()
           unique_jobs = []
           for j in jobs:
-              key = f"{j['title'].lower()}|{j['url']}"
+              key = f"{j['title'].lower()}|${j['url']}"
               if key not in seen and j['url']:
                   seen.add(key)
                   unique_jobs.append(j)
@@ -172,9 +184,9 @@ jobs:
               json.dump({
                   "updated": datetime.utcnow().isoformat() + "Z",
                   "count": len(unique_jobs),
-                  "jobs": unique_jobs[:60]
+                  "jobs": unique_jobs[:80]
               }, f, indent=2, ensure_ascii=False)
-          print(f"Saved {len(unique_jobs[:60])} total jobs.")
+          print(f"Saved {len(unique_jobs[:80])} total jobs.")
           EOF
 
       - name: Commit updated jobs.json
@@ -182,4 +194,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add jobs.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update daily EU & Malta vacancies" && git push)
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update EU identity vendor & agency vacancies" && git push)
+
