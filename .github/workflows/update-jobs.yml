@@ -2,7 +2,7 @@ name: Daily Free EU, Agencies & Malta Vacancy Collector
 
 on:
   schedule:
-    - cron: '0 6 * * *' # 06:00 UTC = 07:00 CET (Malta)
+    - cron: '0 6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -16,7 +16,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Collect Targeted EU Identity, PKI & IT Leadership Vacancies + Priority Email Alert
+      - name: Collect Targeted EU Identity, PKI & GovTech Vacancies + Priority Email Alert
         env:
           SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
@@ -42,32 +42,30 @@ jobs:
               except Exception:
                   pass
 
-          headers = {'User-Agent': 'Mozilla/5.0 (compatible; EU-Identity-Radar/10.0)'}
+          headers = {'User-Agent': 'Mozilla/5.0 (compatible; EU-Identity-Radar/12.0)'}
 
-          # STRICT ALLOWLIST: Only Project, Program, Portfolio, Product, Delivery, Head of IT / CIO / CTO
           INCLUDE_TITLE_RE = re.compile(
-            r'\b('
-            r'(senior |lead |principal |technical |it |digital |enterprise |global |client |customer |solution |solutions )?'
-            r'(project|program|programme|portfolio|product|delivery|engagement|implementation|deployment|rollout|transformation|it\s+operations|service\s+management|itsm)\s+'
-            r'(manager|management|director|lead|owner|head)'
-            r'|head\s+of\s+(it|information technology|technology|digital|delivery|product|products|projects|programs|programmes|portfolio|pmo|operations|it\s+operations|service\s+management|service\s+delivery|itsm|implementation|engagement|eu digital identity)'
-            r'|(it|technology|digital|delivery|product|program|programme|portfolio|pmo|operations|it\s+operations|service\s+management|implementation)\s+director'
-            r'|vp\s+(of\s+)?(it|technology|product|delivery|program|programme|portfolio|operations|it\s+operations|service\s+management)'
-            r'|vice\s+president\s+(of\s+)?(it|technology|product|delivery|program|programme|portfolio|operations|it\s+operations|service\s+management)'
-            r'|\b(cio|cto|chief information officer|chief technology officer)\b'
-            r'|service\s+(delivery|operations|management)\s+(manager|lead|director|head)'
-            r'|pmo\s+(manager|director|lead|head)'
-            r'|release\s+train\s+engineer'
-            r')\b',
-            re.I
+              r'\b('
+              r'(senior |lead |principal |technical |it |digital |enterprise |global |client |customer |solution |solutions )?'
+              r'(project|program|programme|portfolio|product|delivery|engagement|implementation|deployment|rollout|transformation|it\s+operations|service\s+management|itsm)\s+'
+              r'(manager|management|director|lead|owner|head)'
+              r'|head\s+of\s+(it|information technology|technology|digital|delivery|product|products|projects|programs|programmes|portfolio|pmo|operations|it\s+operations|service\s+management|service\s+delivery|itsm|implementation|engagement|eu digital identity)'
+              r'|(it|technology|digital|delivery|product|program|programme|portfolio|pmo|operations|it\s+operations|service\s+management|implementation)\s+director'
+              r'|vp\s+(of\s+)?(it|technology|product|delivery|program|programme|portfolio|operations|it\s+operations|service\s+management)'
+              r'|vice\s+president\s+(of\s+)?(it|technology|product|delivery|program|programme|portfolio|operations|it\s+operations|service\s+management)'
+              r'|\b(cio|cto|chief information officer|chief technology officer)\b'
+              r'|service\s+(delivery|operations|management)\s+(manager|lead|director|head)'
+              r'|pmo\s+(manager|director|lead|head)'
+              r'|release\s+train\s+engineer'
+              r')\b',
+              re.I
           )
 
-          # STRICT BLOCKLIST: Exclude HR, DevOps, Engineering, Marketing, Admin, SEO, Sales, Support, Legal, Finance
           EXCLUDE_TITLE_RE = re.compile(
               r'\b('
               r'hr|human resources|recruiter|recruiting|talent|people partner|people ops'
               r'|devops|devsecops|sre|site reliability'
-              r'|engineer|engineering|developer|programmer|coder|software|frontend|front-end|backend|back-end|fullstack|full-stack|qa|quality assurance|test automation|sdet|architect'
+              r'|developer|programmer|coder|software|frontend|front-end|backend|back-end|fullstack|full-stack|qa|quality assurance|test automation|sdet|architect'
               r'|marketing|seo|sem|content|copywriter|social media|brand|communications|pr\b|public relations|growth|demand gen'
               r'|administrator|admin\b|sysadmin|system admin|network admin|office manager|receptionist|assistant|secretary|clerk'
               r'|sales|account executive|account manager|sdr|bdr|business development|commercial|presales|pre-sales|customer success|solutions consultant'
@@ -80,6 +78,8 @@ jobs:
           def is_target_role(title):
               if not title:
                   return False
+              if "engineer" in title.lower() and "release train engineer" not in title.lower():
+                  return False
               if EXCLUDE_TITLE_RE.search(title):
                   return False
               return bool(INCLUDE_TITLE_RE.search(title))
@@ -90,7 +90,7 @@ jobs:
           )
 
           PRIORITY_TITLE_RE = re.compile(
-              r'\b(head|director|vp|vice president|chief|cio|cto|portfolio|programme director|program director)\b',
+              r'\b(head|director|vp|vice president|chief|cio|cto|portfolio|programme director|program director|head of operations)\b',
               re.I
           )
 
@@ -99,7 +99,6 @@ jobs:
               'in groupe', 'idemia', 'bundesdruckerei', 'digicert', 'keyfactor',
               'primekey', 'swisssign', 'globalsign', 'sectigo', 'utimaco', 'infocert', 'onfido'
           ]
-
           def get_priority_reasons(job):
               reasons = []
               loc_combined = f"{job.get('country', '')} {job.get('city', '')}".lower()
@@ -115,7 +114,7 @@ jobs:
               t = title.lower()
               if any(k in t for k in ['head of it', 'cio', 'cto', 'it director', 'technology director', 'head of technology', 'head of information', 'head of eu digital identity']):
                   return 'Head of IT'
-              if any(k in t for k in ['delivery', 'operations', 'service']):
+              if any(k in t for k in ['delivery', 'operations', 'service', 'engagement', 'implementation', 'deployment', 'rollout', 'itsm']):
                   return 'Delivery & Operations'
               if 'product' in t:
                   return 'Product Management'
@@ -145,7 +144,7 @@ jobs:
                   return 'France'
               if any(k in t for k in ['prague', 'czech', 'euspa']):
                   return 'Czechia'
-              if any(k in t for k in ['germany', 'berlin', 'munich', 'frankfurt', 'hamburg', 'aachen', 'utimaco']):
+              if any(k in t for k in ['germany', 'berlin', 'munich', 'frankfurt', 'hamburg', 'aachen', 'utimaco', 'veridos', 'lissi']):
                   return 'Germany'
               if any(k in t for k in ['netherlands', 'amsterdam', 'rotterdam', 'enschede', 'delft', 'ubiqu']):
                   return 'Netherlands'
@@ -157,7 +156,7 @@ jobs:
                   return 'United Kingdom (Yoti)'
               if any(k in t for k in ['belgium', 'brussels', 'leuven']):
                   return 'Belgium'
-              if any(k in t for k in ['remote', 'emea', 'europe', 'switzerland', 'zurich', 'swisssign', 'sweden', 'stockholm', 'poland', 'warsaw', 'ireland', 'dublin']):
+              if any(k in t for k in ['remote', 'emea', 'europe', 'switzerland', 'zurich', 'swisssign', 'procivis', 'sweden', 'stockholm', 'poland', 'warsaw', 'ireland', 'dublin']):
                   return 'Remote'
               return default_country
 
@@ -277,27 +276,49 @@ jobs:
                   print(f"Workable {wk_cfg['slug']} skip: {e}")
               return out
 
-          def fetch_spruce():
+          def fetch_ashby(ash_cfg):
               out = []
               try:
-                  url = build_url("https", "api", "ashbyhq.com", "/posting-api/job-board/spruceid")
+                  url = build_url("https", "api", "ashbyhq.com", f"/posting-api/job-board/{ash_cfg['slug']}")
                   ashby = json.loads(http_get(url))
                   for item in ashby.get("jobs", []):
                       title = item.get("title", "")
                       loc = item.get("location", "Remote")
                       if is_target_role(title) and is_europe_relevant(loc):
                           out.append({
-                              "title": title, "company": "SpruceID", "tier": "EUDI Wallet & Identity Scale-Ups", "isDirectRole": True,
-                              "country": "Remote" if "remote" in loc.lower() else detect_country(loc, "Remote"), "city": loc,
-                              "roleTrack": classify_role(title), "domain": "EUDI Wallet & eIDAS", "source": "SpruceID ATS",
+                              "title": title, "company": ash_cfg["company"], "tier": ash_cfg["tier"], "isDirectRole": True,
+                              "country": "Remote" if "remote" in loc.lower() else detect_country(loc, ash_cfg["default_country"]),
+                              "city": loc, "roleTrack": classify_role(title), "domain": ash_cfg["domain_hint"],
+                              "source": f"{ash_cfg['company']} ATS",
                               "posted": (item.get("publishedAt") or datetime.now().strftime("%Y-%m-%d"))[:10],
-                              "summary": "Verifiable credentials, mobile driver's licenses (mDL), and EUDI-aligned open-source wallet infrastructure.",
+                              "summary": f"Published opening at {ash_cfg['company']} ({loc}) for EUDI Wallet, verifiable credentials, and digital trust delivery.",
                               "url": item.get("jobUrl", "")
                           })
               except Exception as e:
-                  print(f"SpruceID skip: {e}")
+                  print(f"Ashby {ash_cfg['slug']} skip: {e}")
               return out
 
+          def fetch_personio_xml(p_cfg):
+              out = []
+              try:
+                  root = ET.fromstring(http_get(p_cfg["url"]).encode("utf-8"))
+                  for pos in root.findall(".//position"):
+                      title = (pos.findtext("name") or "").strip()
+                      pos_id = (pos.findtext("id") or "").strip()
+                      office = (pos.findtext("office") or p_cfg["default_city"]).strip()
+                      if is_target_role(title) and is_europe_relevant(office):
+                          out.append({
+                              "title": title, "company": p_cfg["company"], "tier": p_cfg["tier"], "isDirectRole": True,
+                              "country": detect_country(office, p_cfg["default_country"]), "city": office,
+                              "roleTrack": classify_role(title), "domain": p_cfg["domain_hint"],
+                              "source": f"{p_cfg['company']} Career Feed",
+                              "posted": (pos.findtext("createdAt") or datetime.now().strftime("%Y-%m-%d"))[:10],
+                              "summary": f"Direct opening at {p_cfg['company']} ({office}) in citizen identity, ePassports, or EUDI Wallet ecosystems.",
+                              "url": f"{p_cfg['job_base']}{pos_id}"
+                          })
+              except Exception as e:
+                  print(f"Personio {p_cfg['company']} skip: {e}")
+              return out
           def fetch_rss(src):
               out = []
               try:
@@ -355,16 +376,40 @@ jobs:
               return out
 
           gh_list = [
-            {"slug": "keyfactor", "company": "Keyfactor (PrimeKey / EJBCA)", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Remote", "domain_hint": "PKI, HSM & Trust Services"},
-            {"slug": "digicert", "company": "DigiCert", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Remote", "domain_hint": "PKI, HSM & Trust Services"},
-            {"slug": "veriff", "company": "Veriff", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "Estonia (eu-LISA)", "domain_hint": None},
-            {"slug": "onfido", "company": "Onfido (Entrust)", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "United Kingdom (Yoti)", "domain_hint": None},
-            {"slug": "namirial", "company": "Namirial", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Italy", "domain_hint": "EUDI Wallet & eIDAS"}
+              {"slug": "keyfactor", "company": "Keyfactor (PrimeKey / EJBCA)", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Remote", "domain_hint": "PKI, HSM & Trust Services"},
+              {"slug": "digicert", "company": "DigiCert", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Remote", "domain_hint": "PKI, HSM & Trust Services"},
+              {"slug": "veriff", "company": "Veriff", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "Estonia (eu-LISA)", "domain_hint": None},
+              {"slug": "onfido", "company": "Onfido (Entrust)", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "United Kingdom (Yoti)", "domain_hint": None},
+              {"slug": "namirial", "company": "Namirial", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Italy", "domain_hint": "EUDI Wallet & eIDAS"}
           ]
           wk_list = [
-            {"slug": "yoti", "company": "Yoti", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "United Kingdom (Yoti)", "domain_hint": "Identity Security & IAM"},
-            {"slug": "globalsign", "company": "GlobalSign", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Belgium", "domain_hint": "PKI, HSM & Trust Services"},
-            {"slug": "procivis", "company": "Procivis", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "Remote", "domain_hint": "EUDI Wallet & eIDAS"}
+              {"slug": "yoti", "company": "Yoti", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "United Kingdom (Yoti)", "domain_hint": "Identity Security & IAM"},
+              {"slug": "globalsign", "company": "GlobalSign", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Belgium", "domain_hint": "PKI, HSM & Trust Services"},
+              {"slug": "procivis", "company": "Procivis", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "Remote", "domain_hint": "EUDI Wallet & eIDAS"}
+          ]
+          ashby_list = [
+              {"slug": "spruceid", "company": "SpruceID", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "Remote", "domain_hint": "EUDI Wallet & eIDAS"},
+              {"slug": "lissi", "company": "Lissi", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "Germany", "domain_hint": "EUDI Wallet & eIDAS"}
+          ]
+          personio_list = [
+              {
+                  "company": "Veridos (G+D)",
+                  "url": build_url("https", "veridos", "jobs.personio.de", "/xml"),
+                  "job_base": build_url("https", "veridos", "jobs.personio.de", "/job/"),
+                  "tier": "Tier-1 Citizen ID & Tokens",
+                  "default_country": "Germany",
+                  "default_city": "Berlin / Munich",
+                  "domain_hint": "Citizen ID & Passports"
+              },
+              {
+                  "company": "Lissi GmbH",
+                  "url": build_url("https", "lissi", "jobs.personio.de", "/xml"),
+                  "job_base": build_url("https", "lissi", "jobs.personio.de", "/job/"),
+                  "tier": "EUDI Wallet & Identity Scale-Ups",
+                  "default_country": "Germany",
+                  "default_city": "Frankfurt / Remote EU",
+                  "domain_hint": "EUDI Wallet & eIDAS"
+              }
           ]
           rss_list = [
               {"name": "TOPPAN Security", "url": build_url("https", "toppansecurity", "teamtailor.com", "/jobs.rss"), "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Malta", "strict_filter": False},
@@ -374,10 +419,12 @@ jobs:
           ]
 
           jobs = []
-          with ThreadPoolExecutor(max_workers=12) as pool:
-              futures = [pool.submit(fetch_lever), pool.submit(fetch_entrust), pool.submit(fetch_spruce)]
+          with ThreadPoolExecutor(max_workers=14) as pool:
+              futures = [pool.submit(fetch_lever), pool.submit(fetch_entrust)]
               futures += [pool.submit(fetch_greenhouse, g) for g in gh_list]
               futures += [pool.submit(fetch_workable, w) for w in wk_list]
+              futures += [pool.submit(fetch_ashby, a) for a in ashby_list]
+              futures += [pool.submit(fetch_personio_xml, p) for p in personio_list]
               futures += [pool.submit(fetch_rss, r) for r in rss_list]
               futures += [pool.submit(fetch_arbeitnow, p) for p in [1, 2, 3, 4]]
               for fut in as_completed(futures):
@@ -468,8 +515,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add jobs.json
-          git commit -m "Update targeted EU identity, PKI & IT leadership vacancies" || exit 0
+          git commit -m "Update expanded EU identity, PKI & leadership vacancies" || exit 0
           git push origin main
+
 
 
 
