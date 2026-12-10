@@ -328,13 +328,17 @@ jobs:
           print(f"TOTAL SAVED: {len(final_jobs)}")
           EOF
 
-      - name: Commit updated jobs.json
+        - name: Commit updated jobs.json
         run: |
+          cp jobs.json /tmp/jobs.json
+          git fetch origin main
+          git reset --hard origin/main
+          cp /tmp/jobs.json jobs.json
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add jobs.json
           git commit -m "Update EU identity, PKI & trust service vacancies" || exit 0
-          git push
+          git push origin main
 
 
 
