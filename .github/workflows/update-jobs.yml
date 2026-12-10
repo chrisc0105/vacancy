@@ -40,7 +40,7 @@ jobs:
               except Exception:
                   pass
 
-          headers = {'User-Agent': 'Mozilla/5.0 (compatible; EU-Identity-Radar/7.1)'}
+          headers = {'User-Agent': 'Mozilla/5.0 (compatible; EU-Identity-Radar/7.2)'}
 
           ROLE_RE = re.compile(
               r'(head|director|vp|vice president|chief|cio|cto|ciso|senior|manager|program|project|delivery|operations|lead|specialist|architect|bid|consultant|product)',
@@ -146,7 +146,7 @@ jobs:
           def fetch_greenhouse(gh):
               out = []
               try:
-                  url = "https://" + "boards-api." + "greenhouse.io/v1/boards/" + gh["slug"] + "/jobs"
+                  url = "https://" + "boards-api." + "greenhouse.io" + "/v1/boards/" + gh["slug"] + "/jobs"
                   data = json.loads(http_get(url))
                   for item in data.get("jobs", []):
                       title = item.get("title", "")
@@ -170,7 +170,7 @@ jobs:
           def fetch_lever():
               out = []
               try:
-                  url = "https://" + "api." + "lever.co/v0/postings/iproov?mode=json"
+                  url = "https://" + "api." + "lever.co" + "/v0/postings/iproov?mode=json"
                   for item in json.loads(http_get(url)):
                       title = item.get("text", "")
                       loc = (item.get("categories") or {}).get("location", "London / EMEA")
@@ -191,8 +191,8 @@ jobs:
           def fetch_entrust():
               out = []
               try:
-                  api_url = "https://" + "api." + "smartrecruiters.com"
-                  web_base = "https://" + "jobs." + "smartrecruiters.com"
+                  api_url = "https://" + "api." + "smartrecruiters.com" + "/v1/companies/Entrust/postings?limit=100"
+                  web_base = "https://" + "jobs." + "smartrecruiters.com" + "/Entrust/"
                   data = json.loads(http_get(api_url))
                   for item in data.get("content", []):
                       title = item.get("name", "")
@@ -216,8 +216,8 @@ jobs:
           def fetch_workable(wk_cfg):
               out = []
               try:
-                  api_url = "https://" + "apply." + "workable.com" + wk_cfg["slug"] + "/jobs"
-                  web_base = "https://" + "apply." + "workable.com" + wk_cfg["slug"] + "/j/"
+                  api_url = "https://" + "apply." + "workable.com" + "/api/v3/accounts/" + wk_cfg["slug"] + "/jobs"
+                  web_base = "https://" + "apply." + "workable.com" + "/" + wk_cfg["slug"] + "/j/"
                   wk = json.loads(http_get(api_url, {"query": "", "location": [], "department": [], "worktype": []}))
                   for item in wk.get("results", []):
                       title = item.get("title", "")
@@ -242,7 +242,7 @@ jobs:
           def fetch_spruce():
               out = []
               try:
-                  url = "https://" + "api." + "ashbyhq.com"
+                  url = "https://" + "api." + "ashbyhq.com" + "/posting-api/job-board/spruceid"
                   ashby = json.loads(http_get(url))
                   for item in ashby.get("jobs", []):
                       title = item.get("title", "")
@@ -289,7 +289,7 @@ jobs:
           def fetch_arbeitnow(page):
               out = []
               try:
-                  url = "https://" + "www." + "arbeitnow.com" + str(page)
+                  url = "https://" + "www." + "arbeitnow.com" + "/api/job-board-api?page=" + str(page)
                   data = json.loads(http_get(url))
                   for item in data.get("data", []):
                       title = item.get("title", "")
@@ -325,9 +325,9 @@ jobs:
               {"slug": "globalsign", "company": "GlobalSign", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Belgium", "domain_hint": "PKI, HSM & Trust Services"}
           ]
           rss_list = [
-              {"name": "TOPPAN Security", "url": "https://" + "toppansecurity." + "teamtailor.com", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Malta", "strict_filter": False},
-              {"name": "Signicat / ReadID", "url": "https://" + "signicat." + "teamtailor.com", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "Netherlands", "strict_filter": False},
-              {"name": "EU Agencies Network (EUAN)", "url": "https://" + "agencies-network." + "europa.eu/node/144/rss_en", "tier": "Public Sector & EU Agencies", "default_country": "Belgium", "strict_filter": True},
+              {"name": "TOPPAN Security", "url": "https://" + "toppansecurity." + "teamtailor.com" + "/jobs.rss", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Malta", "strict_filter": False},
+              {"name": "Signicat / ReadID", "url": "https://" + "signicat." + "teamtailor.com" + "/jobs.rss", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "Netherlands", "strict_filter": False},
+              {"name": "EU Agencies Network (EUAN)", "url": "https://" + "agencies-network." + "europa.eu" + "/node/144/rss_en", "tier": "Public Sector & EU Agencies", "default_country": "Belgium", "strict_filter": True},
               {"name": "EU Remote Jobs", "url": "https://" + "euremotejobs.com" + "/feed/", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "Remote", "strict_filter": True}
           ]
 
@@ -423,6 +423,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add jobs.json
           git diff --quiet && git diff --staged --quiet || (git commit -m "Update EU identity, PKI & trust service vacancies" && git push)
+
 
 
 
