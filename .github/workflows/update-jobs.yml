@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch Identity Vendors, EU Agencies & Open EU Feeds
+      - name: Fetch Identity Vendors, Scale-Ups, EU Agencies & Open EU Feeds
         run: |
           python3 - << 'EOF'
           import json, urllib.request, re
@@ -22,14 +22,14 @@ jobs:
           from datetime import datetime
 
           jobs = []
-          headers = {'User-Agent': 'Mozilla/5.0 (compatible; EU-Identity-Radar/2.0)'}
+          headers = {'User-Agent': 'Mozilla/5.0 (compatible; EU-Identity-Radar/3.0)'}
 
           ROLE_RE = re.compile(
-              r'(head|director|vp|vice president|chief|cio|cto|ciso|senior.*manager|program|project|delivery|operations|lead|specialist|bid manager)',
+              r'(head|director|vp|vice president|chief|cio|cto|ciso|senior.*manager|program|project|delivery|operations|lead|specialist|bid manager|forward deployed)',
               re.I
           )
           DOMAIN_RE = re.compile(
-              r'(identity|eidas|wallet|passport|biometric|iam|access|trust|security|cyber|digital|card|token|credential|thales|veridos|zetes|toppan|entrust|namirial|signicat|veriff|lissi|procivis|iproov|readid)',
+              r'(identity|eidas|wallet|passport|biometric|iam|access|trust|security|cyber|digital|card|token|credential|oauth|oidc|thales|veridos|zetes|toppan|entrust|namirial|signicat|veriff|lissi|procivis|iproov|readid|ubiqu|yoti|authlete|validated id|signaturit|spruceid|credenco)',
               re.I
           )
 
@@ -37,7 +37,7 @@ jobs:
               t = title.lower()
               if any(k in t for k in ['head of it', 'cio', 'cto', 'head of unit', 'head of sector']):
                   return 'Head of IT'
-              if any(k in t for k in ['delivery', 'operations', 'service', 'bid manager']):
+              if any(k in t for k in ['delivery', 'operations', 'service', 'bid manager', 'forward deployed']):
                   return 'Delivery & Operations'
               if any(k in t for k in ['security', 'ciso', 'iam', 'cyber', 'compliance']):
                   return 'Identity & Security'
@@ -45,11 +45,11 @@ jobs:
 
           def classify_domain(text):
               t = text.lower()
-              if any(k in t for k in ['wallet', 'eidas', 'credential', 'lissi', 'procivis', 'gataca']):
+              if any(k in t for k in ['wallet', 'eidas', 'credential', 'lissi', 'procivis', 'gataca', 'spruceid', 'ubiqu', 'credenco']):
                   return 'EUDI Wallet & eIDAS'
               if any(k in t for k in ['passport', 'citizen', 'eid', 'biometric', 'eu-lisa', 'card', 'toppan', 'veridos', 'zetes', 'in groupe', 'thales']):
                   return 'Citizen ID & Passports'
-              if any(k in t for k in ['iam', 'access', 'identity', 'security', 'enisa', 'entrust', 'namirial', 'signicat', 'veriff', 'iproov']):
+              if any(k in t for k in ['iam', 'access', 'identity', 'security', 'enisa', 'entrust', 'namirial', 'signicat', 'veriff', 'iproov', 'yoti', 'authlete', 'validated id', 'signaturit']):
                   return 'Identity Security & IAM'
               return 'Executive IT & GovTech'
 
@@ -67,16 +67,21 @@ jobs:
                   return 'Czechia'
               if any(k in t for k in ['germany', 'berlin', 'munich', 'frankfurt', 'hamburg']):
                   return 'Germany'
-              if any(k in t for k in ['netherlands', 'amsterdam', 'rotterdam', 'enschede']):
+              if any(k in t for k in ['netherlands', 'amsterdam', 'rotterdam', 'enschede', 'delft', 'ubiqu']):
                   return 'Netherlands'
               if any(k in t for k in ['italy', 'senigallia', 'milan', 'rome', 'namirial']):
                   return 'Italy'
+              if any(k in t for k in ['spain', 'madrid', 'barcelona', 'validated id', 'signaturit']):
+                  return 'Spain'
+              if any(k in t for k in ['london', 'uk', 'united kingdom', 'yoti']):
+                  return 'United Kingdom (Yoti)'
               if any(k in t for k in ['belgium', 'brussels']):
                   return 'Belgium'
               if 'remote' in t:
                   return 'Remote'
               return default_country
 
+          # 1. RSS Feeds (TOPPAN, Signicat, EU Agencies, EU Remote)
           rss_sources = [
               {
                   "name": "TOPPAN Security",
@@ -141,6 +146,64 @@ jobs:
               except Exception as e:
                   print(f"Skipping {src['name']}: {e}")
 
+          # 2. SpruceID Public Ashby JSON Feed (Zero-Key)
+          try:
+              req = urllib.request.Request("https://ashbyhq.com", headers=headers)
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  ashby = json.loads(resp.read().decode())
+                  for item in ashby.get("jobs", []):
+                      title = item.get("title", "")
+                      loc = item.get("location", "Remote")
+                      if ROLE_RE.search(title) or "remote" in loc.lower():
+                          jobs.append({
+                              "title": title,
+                              "company": "SpruceID",
+                              "tier": "EUDI Wallet & Identity Scale-Ups",
+                              "country": "Remote" if "remote" in loc.lower() else detect_country(loc, "Remote"),
+                              "city": loc,
+                              "roleTrack": classify_role(title),
+                              "domain": "EUDI Wallet & eIDAS",
+                              "source": "SpruceID Ashby Feed",
+                              "posted": (item.get("publishedAt") or datetime.now().strftime("%Y-%m-%d"))[:10],
+                              "summary": "Decentralized verifiable credentials, mDL (mobile driver's license), and EUDI-aligned open-source wallet infrastructure.",
+                              "url": item.get("jobUrl", "https://ashbyhq.com")
+                          })
+          except Exception as e:
+              print(f"SpruceID Ashby skip: {e}")
+
+          # 3. Yoti Public Workable JSON Feed (Zero-Key)
+          try:
+              req = urllib.request.Request(
+                  "https://workable.com",
+                  data=json.dumps({"query": "", "location": [], "department": [], "worktype": []}).encode(),
+                  headers={**headers, "Content-Type": "application/json"},
+                  method="POST"
+              )
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  wk = json.loads(resp.read().decode())
+                  for item in wk.get("results", []):
+                      title = item.get("title", "")
+                      if ROLE_RE.search(title):
+                          loc_obj = item.get("location") or {}
+                          city = loc_obj.get("city") or loc_obj.get("country") or "London / Hybrid"
+                          shortcode = item.get("shortcode", "")
+                          jobs.append({
+                              "title": title,
+                              "company": "Yoti",
+                              "tier": "EUDI Wallet & Identity Scale-Ups",
+                              "country": detect_country(city, "United Kingdom (Yoti)"),
+                              "city": city,
+                              "roleTrack": classify_role(title),
+                              "domain": "Identity Security & IAM",
+                              "source": "Yoti Workable Feed",
+                              "posted": (item.get("published") or datetime.now().strftime("%Y-%m-%d"))[:10],
+                              "summary": "Privacy-preserving digital ID wallet, reusable identity verification, and age/biometric authentication operations.",
+                              "url": f"https://workable.com{shortcode}/" if shortcode else "https://apply.workable.com/yoti/"
+                          })
+          except Exception as e:
+              print(f"Yoti Workable skip: {e}")
+
+          # 4. Arbeitnow Free European JSON API (Pages 1-4)
           for page in [1, 2, 3, 4]:
               try:
                   req = urllib.request.Request(f"https://arbeitnow.com{page}", headers=headers)
@@ -175,7 +238,7 @@ jobs:
           seen = set()
           unique_jobs = []
           for j in jobs:
-              key = f"{j['title'].lower()}|${j['url']}"
+              key = f"{j['title'].lower()}|{j['url']}"
               if key not in seen and j['url']:
                   seen.add(key)
                   unique_jobs.append(j)
@@ -184,9 +247,9 @@ jobs:
               json.dump({
                   "updated": datetime.utcnow().isoformat() + "Z",
                   "count": len(unique_jobs),
-                  "jobs": unique_jobs[:80]
+                  "jobs": unique_jobs[:90]
               }, f, indent=2, ensure_ascii=False)
-          print(f"Saved {len(unique_jobs[:80])} total jobs.")
+          print(f"Saved {len(unique_jobs[:90])} total jobs.")
           EOF
 
       - name: Commit updated jobs.json
@@ -194,5 +257,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add jobs.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update EU identity vendor & agency vacancies" && git push)
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update EU identity vendor & scale-up vacancies" && git push)
 
