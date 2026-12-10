@@ -21,6 +21,7 @@
       --cyan-btn-hover: #06b6d4;
       --emerald: #34d399;
       --amber: #fbbf24;
+      --purple: #c084fc;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -42,12 +43,12 @@
     }
     .input-field, .select-field {
       width: 100%;
-      padding: 0.68rem 0.9rem;
+      padding: 0.65rem 0.85rem;
       background: var(--bg-input);
       border: 1px solid #293548;
       border-radius: 10px;
       color: #fff;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       outline: none;
       transition: border-color 0.15s;
     }
@@ -58,11 +59,11 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(6, 9, 19, 0.9);
+      background: rgba(6, 9, 19, 0.92);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
-    .container { max-width: 1220px; margin: 0 auto; padding: 0 1.25rem; }
+    .container { max-width: 1260px; margin: 0 auto; padding: 0 1.25rem; }
     .topbar-inner {
       display: flex;
       flex-wrap: wrap;
@@ -98,7 +99,7 @@
     .btn-cyan:hover { background: var(--cyan-btn-hover); }
 
     /* KPI Grid */
-    .main-content { padding: 1.75rem 0 3rem; }
+    .main-content { padding: 1.6rem 0 3rem; }
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -108,27 +109,28 @@
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 1.2rem 1.35rem;
+      padding: 1.15rem 1.3rem;
     }
     .kpi-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; }
-    .kpi-value { font-size: 1.9rem; font-weight: 700; margin-top: 0.35rem; color: #fff; }
-    .kpi-sub { font-size: 0.72rem; color: var(--text-dim); margin-top: 0.25rem; }
+    .kpi-value { font-size: 1.85rem; font-weight: 700; margin-top: 0.3rem; color: #fff; }
+    .kpi-sub { font-size: 0.72rem; color: var(--text-dim); margin-top: 0.2rem; }
     .text-cyan { color: var(--cyan); }
     .text-emerald { color: var(--emerald); }
     .text-amber { color: var(--amber); }
+    .text-purple { color: var(--purple); }
 
     /* Quick Pills */
     .pills-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.5rem;
-      margin-top: 1.4rem;
+      gap: 0.45rem;
+      margin-top: 1.3rem;
     }
     .pill {
       padding: 0.35rem 0.8rem;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       background: var(--bg-panel);
       border: 1px solid #293548;
@@ -137,6 +139,8 @@
       transition: all 0.15s;
     }
     .pill:hover { background: rgba(34, 211, 238, 0.12); border-color: var(--cyan); }
+    .pill-purple { color: var(--purple); border-color: rgba(192, 132, 252, 0.35); }
+    .pill-purple:hover { background: rgba(192, 132, 252, 0.14); border-color: var(--purple); }
     .pill-amber {
       margin-left: auto;
       color: var(--amber);
@@ -148,15 +152,39 @@
     /* Filter Panel */
     .filter-panel {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.9rem;
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 1.25rem;
-      margin-top: 1rem;
+      padding: 1.2rem;
+      margin-top: 0.9rem;
     }
-    .filter-panel label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.4rem; }
+    .filter-panel label { display: block; font-size: 0.74rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.38rem; }
+
+    /* Vendor Quick Links Strip */
+    .vendor-strip {
+      margin-top: 1rem;
+      padding: 0.85rem 1.1rem;
+      background: rgba(15, 22, 41, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+    }
+    .vendor-link {
+      color: #cbd5e1;
+      text-decoration: none;
+      padding: 0.22rem 0.55rem;
+      border-radius: 6px;
+      background: var(--bg-input);
+      border: 1px solid #233044;
+      transition: all 0.15s;
+    }
+    .vendor-link:hover { border-color: var(--cyan); color: var(--cyan); }
 
     .feed-meta { font-size: 0.78rem; color: var(--text-muted); margin-top: 1.1rem; }
 
@@ -174,7 +202,7 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 1.4rem;
+      padding: 1.35rem;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -186,26 +214,27 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 0.5rem;
-      margin-bottom: 0.85rem;
+      margin-bottom: 0.8rem;
     }
-    .badges { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: 0.35rem; }
     .badge {
-      padding: 0.24rem 0.6rem;
+      padding: 0.22rem 0.55rem;
       border-radius: 6px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 600;
+    }
+    .badge-tier {
+      background: rgba(192, 132, 252, 0.12);
+      color: var(--purple);
+      border: 1px solid rgba(192, 132, 252, 0.28);
     }
     .badge-domain {
       background: rgba(34, 211, 238, 0.12);
       color: var(--cyan);
       border: 1px solid rgba(34, 211, 238, 0.25);
     }
-    .badge-role {
-      background: rgba(148, 163, 184, 0.12);
-      color: #cbd5e1;
-    }
     .save-btn {
-      padding: 0.25rem 0.65rem;
+      padding: 0.24rem 0.6rem;
       border-radius: 6px;
       font-size: 0.74rem;
       font-weight: 600;
@@ -220,29 +249,29 @@
       border-color: rgba(251, 191, 36, 0.45);
       color: var(--amber);
     }
-    .job-title { font-size: 1.08rem; font-weight: 700; color: #fff; line-height: 1.35; }
+    .job-title { font-size: 1.06rem; font-weight: 700; color: #fff; line-height: 1.35; }
     .job-meta { font-size: 0.83rem; margin-top: 0.35rem; }
     .job-company { color: var(--emerald); font-weight: 600; }
     .job-city { color: var(--text-muted); }
     .job-summary {
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       color: #cbd5e1;
-      margin-top: 0.85rem;
+      margin-top: 0.8rem;
       line-height: 1.55;
     }
     .card-footer {
-      margin-top: 1.2rem;
-      padding-top: 0.9rem;
+      margin-top: 1.15rem;
+      padding-top: 0.85rem;
       border-top: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--text-muted);
     }
     .apply-link {
-      padding: 0.48rem 0.9rem;
+      padding: 0.46rem 0.88rem;
       border-radius: 8px;
       background: #1e293b;
       color: #fff;
@@ -267,8 +296,8 @@
   <header class="topbar">
     <div class="container topbar-inner">
       <div>
-        <span class="eyebrow">Executive Vacancy Radar &bull; EU &amp; Malta</span>
-        <h1>Digital Identity, GovTech &amp; IT Leadership</h1>
+        <span class="eyebrow">Executive Vacancy Radar &bull; Citizen ID Vendors, Ecosystem &amp; EU Agencies</span>
+        <h1>Digital Identity, Tokens &amp; IT Leadership</h1>
       </div>
       <div class="header-actions">
         <span id="statusBadge" class="status-pill">Ready</span>
@@ -286,14 +315,14 @@
         <div class="kpi-sub">Matching current criteria</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Identity / eID / EUDI</div>
-        <div id="kpiIdentity" class="kpi-value text-cyan">0</div>
-        <div class="kpi-sub">Wallets, passports &amp; IAM</div>
+        <div class="kpi-label">Tier-1 ID &amp; Token Vendors</div>
+        <div id="kpiTier1" class="kpi-value text-purple">0</div>
+        <div class="kpi-sub">Thales, TOPPAN, Veridos, Zetes, Entrust...</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Jurisdictions &amp; Agencies</div>
-        <div id="kpiCountries" class="kpi-value text-emerald">0</div>
-        <div class="kpi-sub">Member States &amp; EU bodies</div>
+        <div class="kpi-label">EUDI &amp; Identity Scale-Ups</div>
+        <div id="kpiScaleup" class="kpi-value text-cyan">0</div>
+        <div class="kpi-sub">Signicat, Veriff, Lissi, Procivis, iProov...</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Saved Shortlist</div>
@@ -304,17 +333,28 @@
 
     <!-- Quick Focus Pills -->
     <div class="pills-bar">
-      <span style="font-size: 0.78rem; color: var(--text-muted);">Quick Focus:</span>
-      <button onclick="quickCountry('ALL')" class="pill">All EU</button>
+      <span style="font-size: 0.76rem; color: var(--text-muted);">Quick Filter:</span>
+      <button onclick="resetFilters()" class="pill">All Roles</button>
+      <button onclick="quickTier('Tier-1 Citizen ID & Tokens')" class="pill pill-purple">Tier-1 ID Vendors</button>
+      <button onclick="quickTier('EUDI Wallet & Identity Scale-Ups')" class="pill pill-purple">EUDI Ecosystem Scale-Ups</button>
       <button onclick="quickCountry('Malta')" class="pill">Malta</button>
       <button onclick="quickCountry('Estonia (eu-LISA)')" class="pill">Estonia (eu-LISA)</button>
       <button onclick="quickCountry('Greece (ENISA)')" class="pill">Greece (ENISA)</button>
-      <button onclick="quickCountry('Belgium')" class="pill">Brussels (EU)</button>
       <button onclick="toggleSavedOnly()" id="savedToggleBtn" class="pill pill-amber">Show Shortlist Only</button>
     </div>
 
     <!-- Filters -->
     <div class="filter-panel">
+      <div>
+        <label for="tierFilter">Ecosystem Tier</label>
+        <select id="tierFilter" class="select-field" onchange="renderDashboard()">
+          <option value="ALL">All Ecosystem Tiers</option>
+          <option value="Tier-1 Citizen ID & Tokens">Tier-1 Citizen ID &amp; Tokens</option>
+          <option value="EUDI Wallet & Identity Scale-Ups">EUDI Wallet &amp; Identity Scale-Ups</option>
+          <option value="Public Sector & EU Agencies">Public Sector &amp; EU Agencies</option>
+        </select>
+      </div>
+
       <div>
         <label for="countryFilter">Country / EU Agency</label>
         <select id="countryFilter" class="select-field" onchange="renderDashboard()">
@@ -323,10 +363,12 @@
           <option value="Estonia (eu-LISA)">Estonia (eu-LISA)</option>
           <option value="Greece (ENISA)">Greece (ENISA)</option>
           <option value="Belgium">Belgium (Brussels EU)</option>
-          <option value="Czechia">Czechia (EUSPA)</option>
+          <option value="France">France</option>
           <option value="Germany">Germany</option>
           <option value="Netherlands">Netherlands</option>
-          <option value="France">France</option>
+          <option value="Italy">Italy</option>
+          <option value="Spain">Spain</option>
+          <option value="Czechia">Czechia (EUSPA)</option>
           <option value="Remote">Remote (Europe)</option>
         </select>
       </div>
@@ -354,9 +396,27 @@
       </div>
 
       <div>
-        <label for="searchInput">Keyword Search</label>
-        <input id="searchInput" class="input-field" oninput="renderDashboard()" type="text" placeholder="e.g. eIDAS, passport, wallet..." />
+        <label for="searchInput">Vendor / Keyword Search</label>
+        <input id="searchInput" class="input-field" oninput="renderDashboard()" type="text" placeholder="e.g. Thales, TOPPAN, Veridos, Zetes..." />
       </div>
+    </div>
+
+    <!-- Direct Vendor Career Portals -->
+    <div class="vendor-strip">
+      <strong style="color: var(--text-muted); margin-right: 0.25rem;">Direct Vendor Portals:</strong>
+      <a href="https://careers.thalesgroup.com" target="_blank" rel="noopener noreferrer" class="vendor-link">Thales</a>
+      <a href="https://toppansecurity.teamtailor.com" target="_blank" rel="noopener noreferrer" class="vendor-link">TOPPAN Security (MT/FR)</a>
+      <a href="https://www.veridos.com/en/careers/" target="_blank" rel="noopener noreferrer" class="vendor-link">Veridos (G+D)</a>
+      <a href="https://zetes.com" target="_blank" rel="noopener noreferrer" class="vendor-link">Zetes ID</a>
+      <a href="https://ingroupe.com/careers/" target="_blank" rel="noopener noreferrer" class="vendor-link">IN Groupe</a>
+      <a href="https://www.entrust.com/company/careers" target="_blank" rel="noopener noreferrer" class="vendor-link">Entrust</a>
+      <a href="https://www.namirial.com/en/people/jobs/" target="_blank" rel="noopener noreferrer" class="vendor-link">Namirial</a>
+      <a href="https://signicat.teamtailor.com/jobs" target="_blank" rel="noopener noreferrer" class="vendor-link">Signicat / ReadID</a>
+      <a href="https://www.veriff.com/careers/open-positions" target="_blank" rel="noopener noreferrer" class="vendor-link">Veriff</a>
+      <a href="https://www.lissi.id/career" target="_blank" rel="noopener noreferrer" class="vendor-link">Lissi (EUDI)</a>
+      <a href="https://careers.procivis.ch" target="_blank" rel="noopener noreferrer" class="vendor-link">Procivis</a>
+      <a href="https://www.iproov.com/careers" target="_blank" rel="noopener noreferrer" class="vendor-link">iProov</a>
+      <a href="https://gataca.io/company/jobs/" target="_blank" rel="noopener noreferrer" class="vendor-link">Gataca</a>
     </div>
 
     <div id="feedMeta" class="feed-meta"></div>
@@ -364,13 +424,15 @@
   </main>
 
   <script>
-    const SAVED_KEY = "eu_radar_shortlist_v1";
+    const SAVED_KEY = "eu_radar_shortlist_v2";
 
     const BASELINE_EU_ROLES = [
+      // Malta & EU Public Sector
       {
         id: "mdia-eudi-head",
         title: "Head (EU Digital Identity Wallet)",
         company: "Malta Digital Innovation Authority (MDIA)",
+        tier: "Public Sector & EU Agencies",
         country: "Malta",
         city: "Birkirkara, Malta",
         roleTrack: "Head of IT",
@@ -384,6 +446,7 @@
         id: "mhas-senior-pm",
         title: "Senior Manager (Project Management)",
         company: "Ministry for Home Affairs and Security",
+        tier: "Public Sector & EU Agencies",
         country: "Malta",
         city: "Valletta, Malta",
         roleTrack: "Program & Project Management",
@@ -393,10 +456,182 @@
         summary: "Senior project leadership within the Department of Police (Salary Scale 5 plus allowances).",
         url: "https://recruitment.gov.mt"
       },
+      // Tier-1 Citizen ID & Physical/Digital Token Providers
+      {
+        id: "toppan-malta-sec",
+        title: "Security Operations & Compliance Specialist / Malta Solutions",
+        company: "TOPPAN Security",
+        tier: "Tier-1 Citizen ID & Tokens",
+        country: "Malta",
+        city: "Malta (Hybrid)",
+        roleTrack: "Identity & Security",
+        domain: "Citizen ID & Passports",
+        source: "TOPPAN Careers",
+        posted: "Active Portal",
+        summary: "Supports mission-critical citizen identity document issuance, biometric authentication, and security operations in Malta.",
+        url: "https://toppansecurity.teamtailor.com"
+      },
+      {
+        id: "toppan-fr-pm",
+        title: "Program Manager – Identity Solutions & Bid Operations",
+        company: "TOPPAN Security",
+        tier: "Tier-1 Citizen ID & Tokens",
+        country: "France",
+        city: "France (Hybrid)",
+        roleTrack: "Program & Project Management",
+        domain: "Citizen ID & Passports",
+        source: "TOPPAN Careers",
+        posted: "Active Portal",
+        summary: "Leads end-to-end delivery of sovereign eID, biometric enrolment, and secure document programs.",
+        url: "https://toppansecurity.teamtailor.com"
+      },
+      {
+        id: "thales-dis-pm",
+        title: "Digital Identity & Security (DIS) Program / Delivery Leadership",
+        company: "Thales Group",
+        tier: "Tier-1 Citizen ID & Tokens",
+        country: "France",
+        city: "Meudon / Paris / EU Hubs",
+        roleTrack: "Delivery & Operations",
+        domain: "Citizen ID & Passports",
+        source: "Thales Careers",
+        posted: "Vendor Career Hub",
+        summary: "Oversees biometric passports, national eID smartcards, border control systems, and mobile civil ID wallets across EMEA.",
+        url: "https://careers.thalesgroup.com"
+      },
+      {
+        id: "veridos-gd-delivery",
+        title: "Identity Solutions Delivery & Project Management",
+        company: "Veridos (Giesecke+Devrient & Bundesdruckerei JV)",
+        tier: "Tier-1 Citizen ID & Tokens",
+        country: "Germany",
+        city: "Berlin / Munich / Athens",
+        roleTrack: "Program & Project Management",
+        domain: "Citizen ID & Passports",
+        source: "Veridos Careers",
+        posted: "Vendor Career Hub",
+        summary: "Delivers integrated ePassport, national ID card, automated border control, and citizen verification platforms.",
+        url: "https://www.veridos.com/en/careers/"
+      },
+      {
+        id: "zetes-id-b2g",
+        title: "People ID & Border Solutions Delivery / Project Leadership",
+        company: "Zetes ID (Panasonic Group)",
+        tier: "Tier-1 Citizen ID & Tokens",
+        country: "Belgium",
+        city: "Brussels, Belgium",
+        roleTrack: "Delivery & Operations",
+        domain: "Citizen ID & Passports",
+        source: "Zetes Careers",
+        posted: "Vendor Career Hub",
+        summary: "Manages B2G biometric voter registration, electronic ID cards, passports, and trust service rollouts across 23 EMEA countries.",
+        url: "https://zetes.com"
+      },
+      {
+        id: "ingroupe-citizen-id",
+        title: "Citizen Identity & Trust Solutions Program Leadership",
+        company: "IN Groupe",
+        tier: "Tier-1 Citizen ID & Tokens",
+        country: "France",
+        city: "Paris / Douai, France",
+        roleTrack: "Program & Project Management",
+        domain: "Citizen ID & Passports",
+        source: "IN Groupe Careers",
+        posted: "Vendor Career Hub",
+        summary: "Leads sovereign credential issuance, optical/electronic security components, and digital identity verification platforms.",
+        url: "https://ingroupe.com/careers/"
+      },
+      {
+        id: "entrust-iam-id",
+        title: "Citizen Identity Orchestration & PKI / Card Issuance Leadership",
+        company: "Entrust",
+        tier: "Tier-1 Citizen ID & Tokens",
+        country: "Remote",
+        city: "EMEA / Remote Europe",
+        roleTrack: "Identity & Security",
+        domain: "Identity Security & IAM",
+        source: "Entrust Careers",
+        posted: "Vendor Career Hub",
+        summary: "Delivers physical/digital credential issuance, PKI lifecycle management, and identity-centric security for governments.",
+        url: "https://www.entrust.com/company/careers"
+      },
+      {
+        id: "namirial-qtsp-eidas",
+        title: "Digital Trust, QTSP & EUDI Wallet Delivery Leadership",
+        company: "Namirial",
+        tier: "Tier-1 Citizen ID & Tokens",
+        country: "Italy",
+        city: "Senigallia / Milan / Remote EU",
+        roleTrack: "Delivery & Operations",
+        domain: "EUDI Wallet & eIDAS",
+        source: "Namirial Careers",
+        posted: "Vendor Career Hub",
+        summary: "Scales eIDAS Qualified Trust Services, digital onboarding, e-signatures, and European Digital Identity Wallet integrations.",
+        url: "https://www.namirial.com/en/people/jobs/"
+      },
+      // Smaller / Specialized Digital Identity Ecosystem Players
+      {
+        id: "signicat-readid-ops",
+        title: "Digital Identity & ReadID Cloud Delivery / Operations",
+        company: "Signicat (incl. ReadID / Inverid)",
+        tier: "EUDI Wallet & Identity Scale-Ups",
+        country: "Netherlands",
+        city: "Enschede / Rotterdam / Hybrid EU",
+        roleTrack: "Delivery & Operations",
+        domain: "EUDI Wallet & eIDAS",
+        source: "Signicat Careers",
+        posted: "Active Portal",
+        summary: "Builds NFC passport/eID verification (ReadID), eID orchestration, and EUDI Wallet compliance across European banks and governments.",
+        url: "https://signicat.teamtailor.com/jobs"
+      },
+      {
+        id: "veriff-product-ops",
+        title: "VP / Lead Product & Identity Verification Operations",
+        company: "Veriff",
+        tier: "EUDI Wallet & Identity Scale-Ups",
+        country: "Spain",
+        city: "Tallinn / Barcelona (Remote EU)",
+        roleTrack: "Delivery & Operations",
+        domain: "Identity Security & IAM",
+        source: "Veriff Careers",
+        posted: "Active Portal",
+        summary: "Leads AI-powered identity verification, document authentication, and global compliance network delivery.",
+        url: "https://www.veriff.com/careers/open-positions"
+      },
+      {
+        id: "lissi-eudi-wallet",
+        title: "EUDI Wallet Infrastructure & Solutions Delivery",
+        company: "Lissi GmbH",
+        tier: "EUDI Wallet & Identity Scale-Ups",
+        country: "Germany",
+        city: "Frankfurt / Berlin / Hybrid",
+        roleTrack: "Program & Project Management",
+        domain: "EUDI Wallet & eIDAS",
+        source: "Lissi Careers",
+        posted: "Active Portal",
+        summary: "Deploys production EUDI Wallet connectors and verifiable credential infrastructure for European banks and institutions.",
+        url: "https://www.lissi.id/career"
+      },
+      {
+        id: "procivis-cee-public",
+        title: "Public Sector Digital Identity & Verifiable Credentials Lead",
+        company: "Procivis AG",
+        tier: "EUDI Wallet & Identity Scale-Ups",
+        country: "Remote",
+        city: "Zurich / Remote Europe",
+        roleTrack: "Program & Project Management",
+        domain: "EUDI Wallet & eIDAS",
+        source: "Procivis Careers",
+        posted: "Active Portal",
+        summary: "Implements eIDAS 2.0 / EUDI Wallet ecosystems and decentralized government credential frameworks.",
+        url: "https://careers.procivis.ch"
+      },
+      // EU Agencies
       {
         id: "eulisa-ops-head",
         title: "Head of Operations & Large-Scale IT Systems",
         company: "EU Agency for Large-Scale IT Systems (eu-LISA)",
+        tier: "Public Sector & EU Agencies",
         country: "Estonia (eu-LISA)",
         city: "Tallinn, Estonia / Strasbourg",
         roleTrack: "Delivery & Operations",
@@ -410,6 +645,7 @@
         id: "enisa-eidas-lead",
         title: "Head of Unit / Senior Cybersecurity & eIDAS Specialist",
         company: "EU Agency for Cybersecurity (ENISA)",
+        tier: "Public Sector & EU Agencies",
         country: "Greece (ENISA)",
         city: "Athens / Heraklion, Greece",
         roleTrack: "Identity & Security",
@@ -418,32 +654,6 @@
         posted: "Agency Portal",
         summary: "Leads EU cybersecurity certification, trust services, and EUDI Wallet security frameworks across Member States.",
         url: "https://europa.eu"
-      },
-      {
-        id: "euspa-sec-mgr",
-        title: "Operations Security Manager",
-        company: "EU Agency for the Space Programme (EUSPA)",
-        country: "Czechia",
-        city: "Prague, Czechia",
-        roleTrack: "Identity & Security",
-        domain: "Executive IT & GovTech",
-        source: "EU Institutions",
-        posted: "Active Call",
-        summary: "Oversees operational security frameworks and high-assurance service continuity across EU-wide infrastructure.",
-        url: "https://europa.eu"
-      },
-      {
-        id: "leovegas-iam-ops",
-        title: "Service Operations Manager (IAM)",
-        company: "LeoVegas Group",
-        country: "Malta",
-        city: "Sliema, Malta",
-        roleTrack: "Delivery & Operations",
-        domain: "Identity Security & IAM",
-        source: "Malta Tech",
-        posted: "Active Listing",
-        summary: "Leads continuous delivery of 24/7 production monitoring and enterprise Identity & Access Management operations (€45k–€67.5k).",
-        url: "https://careerjet.com.mt"
       }
     ];
 
@@ -471,8 +681,27 @@
       renderDashboard();
     }
 
+    function quickTier(val) {
+      document.getElementById("tierFilter").value = val;
+      document.getElementById("countryFilter").value = "ALL";
+      renderDashboard();
+    }
+
     function quickCountry(val) {
       document.getElementById("countryFilter").value = val;
+      document.getElementById("tierFilter").value = "ALL";
+      renderDashboard();
+    }
+
+    function resetFilters() {
+      document.getElementById("tierFilter").value = "ALL";
+      document.getElementById("countryFilter").value = "ALL";
+      document.getElementById("roleFilter").value = "ALL";
+      document.getElementById("domainFilter").value = "ALL";
+      document.getElementById("searchInput").value = "";
+      savedOnly = false;
+      document.getElementById("savedToggleBtn").textContent = "Show Shortlist Only";
+      document.getElementById("savedToggleBtn").classList.remove("active");
       renderDashboard();
     }
 
@@ -482,9 +711,11 @@
       if (loc.includes("tallinn") || loc.includes("estonia") || loc.includes("eu-lisa")) return "Estonia (eu-LISA)";
       if (loc.includes("athens") || loc.includes("heraklion") || loc.includes("greece") || loc.includes("enisa")) return "Greece (ENISA)";
       if (loc.includes("berlin") || loc.includes("munich") || loc.includes("frankfurt") || loc.includes("hamburg") || loc.includes("germany")) return "Germany";
-      if (loc.includes("amsterdam") || loc.includes("rotterdam") || loc.includes("netherlands")) return "Netherlands";
+      if (loc.includes("amsterdam") || loc.includes("rotterdam") || loc.includes("enschede") || loc.includes("netherlands")) return "Netherlands";
       if (loc.includes("brussels") || loc.includes("belgium")) return "Belgium";
       if (loc.includes("paris") || loc.includes("strasbourg") || loc.includes("france")) return "France";
+      if (loc.includes("italy") || loc.includes("milan") || loc.includes("rome") || loc.includes("senigallia")) return "Italy";
+      if (loc.includes("spain") || loc.includes("madrid") || loc.includes("barcelona")) return "Spain";
       if (loc.includes("prague") || loc.includes("czech") || loc.includes("euspa")) return "Czechia";
       return isRemote ? "Remote" : "Germany";
     }
@@ -505,6 +736,7 @@
               merged.push({
                 ...j,
                 id: j.id || `gh-${idx}-${(j.title || "").slice(0, 12)}`,
+                tier: j.tier || "EUDI Wallet & Identity Scale-Ups",
                 country: detectCountry(`${j.country || ""} ${j.city || ""} ${j.title || ""} ${j.company || ""}`, j.country === "Remote")
               });
             });
@@ -521,11 +753,12 @@
       });
 
       badge.textContent = `${allJobs.length} Roles Active`;
-      meta.textContent = `Last synced at ${new Date().toLocaleTimeString()} • Sources: Malta Public Sector, eu-LISA, ENISA, EUSPA & Daily GitHub Collector.`;
+      meta.textContent = `Last synced at ${new Date().toLocaleTimeString()} • Covering Tier-1 Citizen ID Providers, EUDI Ecosystem Scale-Ups, Malta Public Sector & EU Agencies.`;
       renderDashboard();
     }
 
     function renderDashboard() {
+      const tier = document.getElementById("tierFilter").value;
       const country = document.getElementById("countryFilter").value;
       const role = document.getElementById("roleFilter").value;
       const domain = document.getElementById("domainFilter").value;
@@ -534,21 +767,22 @@
 
       const filtered = allJobs.filter(job => {
         const matchSaved = !savedOnly || savedIds.has(job.id);
+        const matchTier = tier === "ALL" || job.tier === tier;
         const matchCountry = country === "ALL" || job.country === country;
         const matchRole = role === "ALL" || job.roleTrack === role;
         const matchDomain = domain === "ALL" || job.domain === domain;
-        const matchSearch = !search || `${job.title} ${job.company} ${job.summary} ${job.city}`.toLowerCase().includes(search);
-        return matchSaved && matchCountry && matchRole && matchDomain && matchSearch;
+        const matchSearch = !search || `${job.title} ${job.company} ${job.summary} ${job.city} ${job.tier}`.toLowerCase().includes(search);
+        return matchSaved && matchTier && matchCountry && matchRole && matchDomain && matchSearch;
       });
 
       document.getElementById("kpiTotal").textContent = filtered.length;
-      document.getElementById("kpiIdentity").textContent = filtered.filter(j => j.domain !== "Executive IT & GovTech").length;
-      document.getElementById("kpiCountries").textContent = new Set(filtered.map(j => j.country)).size;
+      document.getElementById("kpiTier1").textContent = filtered.filter(j => j.tier === "Tier-1 Citizen ID & Tokens").length;
+      document.getElementById("kpiScaleup").textContent = filtered.filter(j => j.tier === "EUDI Wallet & Identity Scale-Ups").length;
       document.getElementById("kpiSaved").textContent = savedIds.size;
 
       const grid = document.getElementById("jobsGrid");
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="empty-state">No vacancies match your current filters. Click <strong>All EU</strong> above or clear your keyword search.</div>`;
+        grid.innerHTML = `<div class="empty-state">No vacancies match your current filters. Click <strong>All Roles</strong> above or clear your keyword search.</div>`;
         return;
       }
 
@@ -559,8 +793,8 @@
           <div>
             <div class="card-top">
               <div class="badges">
+                <span class="badge badge-tier">${job.tier}</span>
                 <span class="badge badge-domain">${job.domain}</span>
-                <span class="badge badge-role">${job.roleTrack}</span>
               </div>
               <button onclick="toggleSave('${job.id}')" class="save-btn ${isSaved ? 'saved' : ''}">
                 ${isSaved ? '&#9733; Saved' : '&#9734; Save'}
@@ -586,3 +820,4 @@
   </script>
 </body>
 </html>
+
