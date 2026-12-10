@@ -1,258 +1,421 @@
-{
-  "updated": "2026-12-10T09:20:42.692583Z",
-  "count": 18,
-  "jobs": [
-    {
-      "title": "Corporate Account Manager - Indiana/Ohio",
-      "company": "DigiCert",
-      "tier": "Tier-1 Citizen ID & Tokens",
-      "isDirectRole": true,
-      "country": "Remote",
-      "city": "US Remote",
-      "roleTrack": "Program & Project Management",
-      "domain": "PKI, HSM & Trust Services",
-      "source": "DigiCert ATS",
-      "posted": "2026-11-25",
-      "summary": "Published vacancy at DigiCert (US Remote) in digital identity, PKI trust services, or platform delivery.",
-      "url": "https://www.digicert.com/careers/?gh_jid=8797796002"
-    },
-    {
-      "title": "Director of Technical Enablement",
-      "company": "DigiCert",
-      "tier": "Tier-1 Citizen ID & Tokens",
-      "isDirectRole": true,
-      "country": "Remote",
-      "city": "US, Remote",
-      "roleTrack": "Head of IT",
-      "domain": "PKI, HSM & Trust Services",
-      "source": "DigiCert ATS",
-      "posted": "2026-11-25",
-      "summary": "Published vacancy at DigiCert (US, Remote) in digital identity, PKI trust services, or platform delivery.",
-      "url": "https://www.digicert.com/careers/?gh_jid=8931096002"
-    },
-    {
-      "title": "Senior DevOps Engineer",
-      "company": "DigiCert",
-      "tier": "Tier-1 Citizen ID & Tokens",
-      "isDirectRole": true,
-      "country": "Remote",
-      "city": "United States - Remote",
-      "roleTrack": "Program & Project Management",
-      "domain": "PKI, HSM & Trust Services",
-      "source": "DigiCert ATS",
-      "posted": "2026-11-25",
-      "summary": "Published vacancy at DigiCert (United States - Remote) in digital identity, PKI trust services, or platform delivery.",
-      "url": "https://www.digicert.com/careers/?gh_jid=8885889002"
-    },
-    {
-      "title": "Senior Product Manager - DNS",
-      "company": "DigiCert",
-      "tier": "Tier-1 Citizen ID & Tokens",
-      "isDirectRole": true,
-      "country": "Remote",
-      "city": "Canada, Remote",
-      "roleTrack": "Program & Project Management",
-      "domain": "PKI, HSM & Trust Services",
-      "source": "DigiCert ATS",
-      "posted": "2026-11-25",
-      "summary": "Published vacancy at DigiCert (Canada, Remote) in digital identity, PKI trust services, or platform delivery.",
-      "url": "https://www.digicert.com/careers/?gh_jid=8789220002"
-    },
-    {
-      "title": "Senior Solutions Engineer",
-      "company": "DigiCert",
-      "tier": "Tier-1 Citizen ID & Tokens",
-      "isDirectRole": true,
-      "country": "France",
-      "city": "France",
-      "roleTrack": "Program & Project Management",
-      "domain": "PKI, HSM & Trust Services",
-      "source": "DigiCert ATS",
-      "posted": "2026-11-25",
-      "summary": "Published vacancy at DigiCert (France) in digital identity, PKI trust services, or platform delivery.",
-      "url": "https://www.digicert.com/careers/?gh_jid=8959097002"
-    },
-    {
-      "title": "Lead Product Manager, Veriff Network",
-      "company": "Veriff",
-      "tier": "EUDI Wallet & Identity Scale-Ups",
-      "isDirectRole": true,
-      "country": "Estonia (eu-LISA)",
-      "city": "US(Remote), Tallinn, Spain (Remote)",
-      "roleTrack": "Program & Project Management",
-      "domain": "Identity Security & IAM",
-      "source": "Veriff ATS",
-      "posted": "2026-10-29",
-      "summary": "Published vacancy at Veriff (US(Remote), Tallinn, Spain (Remote)) in digital identity, PKI trust services, or platform delivery.",
-      "url": "https://www.veriff.com/careers/position/8923220002?gh_jid=8923220002"
-    },
-    {
-      "title": "Lead Solutions Engineer",
-      "company": "Veriff",
-      "tier": "EUDI Wallet & Identity Scale-Ups",
-      "isDirectRole": true,
-      "country": "Estonia (eu-LISA)",
-      "city": "Spain (Remote), Tallinn, UK (Remote)",
-      "roleTrack": "Program & Project Management",
-      "domain": "Identity Security & IAM",
-      "source": "Veriff ATS",
-      "posted": "2026-11-27",
-      "summary": "Published vacancy at Veriff (Spain (Remote), Tallinn, UK (Remote)) in digital identity, PKI trust services, or platform delivery.",
-      "url": "https://www.veriff.com/careers/position/8919378002?gh_jid=8919378002"
-    },
-    {
-      "title": "Senior Director of Product Marketing",
-      "company": "Veriff",
-      "tier": "EUDI Wallet & Identity Scale-Ups",
-      "isDirectRole": true,
-      "country": "Spain",
-      "city": "USA (Remote), Spain (Remote), UK (Remote)",
-      "roleTrack": "Head of IT",
-      "domain": "Identity Security & IAM",
-      "source": "Veriff ATS",
-      "posted": "2026-10-01",
-      "summary": "Published vacancy at Veriff (USA (Remote), Spain (Remote), UK (Remote)) in digital identity, PKI trust services, or platform delivery.",
-      "url": "https://www.veriff.com/careers/position/8626079002?gh_jid=8626079002"
-    },
-    {
-      "title": "Senior Software Engineer ",
-      "company": "Veriff",
-      "tier": "EUDI Wallet & Identity Scale-Ups",
-      "isDirectRole": true,
-      "country": "Estonia (eu-LISA)",
-      "city": "Tallinn, Spain (Remote)",
-      "roleTrack": "Program & Project Management",
-      "domain": "Identity Security & IAM",
-      "source": "Veriff ATS",
-      "posted": "2026-11-17",
-      "summary": "Published vacancy at Veriff (Tallinn, Spain (Remote)) in digital identity, PKI trust services, or platform delivery.",
-      "url": "https://www.veriff.com/careers/position/8905344002?gh_jid=8905344002"
-    },
-    {
-      "title": "Strategic Alliances Manager ",
-      "company": "Veriff",
-      "tier": "EUDI Wallet & Identity Scale-Ups",
-      "isDirectRole": true,
-      "country": "Remote",
-      "city": "USA/EMEA ",
-      "roleTrack": "Program & Project Management",
-      "domain": "Identity Security & IAM",
-      "source": "Veriff ATS",
-      "posted": "2026-11-18",
-      "summary": "Published vacancy at Veriff (USA/EMEA ) in digital identity, PKI trust services, or platform delivery.",
-      "url": "https://www.veriff.com/careers/position/8936196002?gh_jid=8936196002"
-    },
-    {
-      "title": "Technical Account Manager ",
-      "company": "Veriff",
-      "tier": "EUDI Wallet & Identity Scale-Ups",
-      "isDirectRole": true,
-      "country": "Remote",
-      "city": "US (Remote) ",
-      "roleTrack": "Program & Project Management",
-      "domain": "Identity Security & IAM",
-      "source": "Veriff ATS",
-      "posted": "2026-11-17",
-      "summary": "Published vacancy at Veriff (US (Remote) ) in digital identity, PKI trust services, or platform delivery.",
-      "url": "https://www.veriff.com/careers/position/8946817002?gh_jid=8946817002"
-    },
-    {
-      "title": "VP of Product, Veriff Network",
-      "company": "Veriff",
-      "tier": "EUDI Wallet & Identity Scale-Ups",
-      "isDirectRole": true,
-      "country": "Estonia (eu-LISA)",
-      "city": "Tallinn, Spain (Remote), UK (Remote), USA (Remote)",
-      "roleTrack": "Head of IT",
-      "domain": "Identity Security & IAM",
-      "source": "Veriff ATS",
-      "posted": "2026-11-13",
-      "summary": "Published vacancy at Veriff (Tallinn, Spain (Remote), UK (Remote), USA (Remote)) in digital identity, PKI trust services, or platform delivery.",
-      "url": "https://www.veriff.com/careers/position/8926407002?gh_jid=8926407002"
-    },
-    {
-      "title": "Team Leader - IT Operations & Digital Workplace",
-      "company": "EU Agencies Network (EUAN)",
-      "tier": "Public Sector & EU Agencies",
-      "isDirectRole": true,
-      "country": "Belgium",
-      "city": "Belgium",
-      "roleTrack": "Delivery & Operations",
-      "domain": "Executive IT & GovTech",
-      "source": "EU Agencies Network (EUAN)",
-      "posted": "Thu, 03 Dec 2026",
-      "summary": "We are looking for a Team leader for our IT Operations &amp; Digital Workplace team, which runs ACER's corporate IT environment and provides the platforms, tools and user support that s...",
-      "url": "https://agencies-network.europa.eu/team-leader-it-operations-digital-workplace_en"
-    },
-    {
-      "title": "196a - Head of Unit Resilience and Support",
-      "company": "EU Agencies Network (EUAN)",
-      "tier": "Public Sector & EU Agencies",
-      "isDirectRole": true,
-      "country": "Belgium",
-      "city": "Belgium",
-      "roleTrack": "Head of IT",
-      "domain": "Identity Security & IAM",
-      "source": "EU Agencies Network (EUAN)",
-      "posted": "Fri, 27 Nov 2026",
-      "summary": "Under the supervision of the Capability, Armament and Planning Director, the Head of Unit Resilience and Support will be responsible for leading the Agency's activities in the areas of ...",
-      "url": "https://agencies-network.europa.eu/196a-head-unit-resilience-and-support_en"
-    },
-    {
-      "title": "Senior AI and Digital Services Officer - ELA/AD/2026/11",
-      "company": "EU Agencies Network (EUAN)",
-      "tier": "Public Sector & EU Agencies",
-      "isDirectRole": true,
-      "country": "Belgium",
-      "city": "Belgium",
-      "roleTrack": "Delivery & Operations",
-      "domain": "Executive IT & GovTech",
-      "source": "EU Agencies Network (EUAN)",
-      "posted": "Thu, 26 Nov 2026",
-      "summary": "Reporting to the Head of the Operations Department and/or Head of Sector, the Senior AI and Digital Services Officer will serve as the Department’s lead business-side coordinator for op...",
-      "url": "https://agencies-network.europa.eu/senior-ai-and-digital-services-officer-elaad202611_en"
-    },
-    {
-      "title": "Secured Satellite Telecommunications Service Manager",
-      "company": "EU Agencies Network (EUAN)",
-      "tier": "Public Sector & EU Agencies",
-      "isDirectRole": true,
-      "country": "Belgium",
-      "city": "Belgium",
-      "roleTrack": "Delivery & Operations",
-      "domain": "Executive IT & GovTech",
-      "source": "EU Agencies Network (EUAN)",
-      "posted": "Wed, 25 Nov 2026",
-      "summary": "We are looking for enthusiastic and highly talented Secure Satellite Telecommunications Service Managers to join our dynamic team in the field of governmental secure satellite communica...",
-      "url": "https://agencies-network.europa.eu/secured-satellite-telecommunications-service-manager_en"
-    },
-    {
-      "title": "Senior Policy Expert - PRSP SRRR TA-56-2026",
-      "company": "EU Agencies Network (EUAN)",
-      "tier": "Public Sector & EU Agencies",
-      "isDirectRole": true,
-      "country": "Belgium",
-      "city": "Belgium",
-      "roleTrack": "Program & Project Management",
-      "domain": "Executive IT & GovTech",
-      "source": "EU Agencies Network (EUAN)",
-      "posted": "Wed, 25 Nov 2026",
-      "summary": "You will play a vital role in driving the implementation of the organisation's mandates and operational goals, joining the EBA at an exciting time as the Authority expanded its mandate ...",
-      "url": "https://agencies-network.europa.eu/senior-policy-expert-prsp-srrr-ta-56-2026_en"
-    },
-    {
-      "title": "023g - Project Officer Cyber Defence Workforce Development",
-      "company": "EU Agencies Network (EUAN)",
-      "tier": "Public Sector & EU Agencies",
-      "isDirectRole": true,
-      "country": "Belgium",
-      "city": "Belgium",
-      "roleTrack": "Identity & Security",
-      "domain": "Executive IT & GovTech",
-      "source": "EU Agencies Network (EUAN)",
-      "posted": "Thu, 12 Nov 2026",
-      "summary": "Project Officer Cyber Defence Workforce Development",
-      "url": "https://agencies-network.europa.eu/023g-project-officer-cyber-defence-workforce-development_en"
-    }
-  ]
-}
+name: Daily Free EU, Agencies & Malta Vacancy Collector
+
+on:
+  schedule:
+    - cron: '0 6 * * *' # 06:00 UTC = 07:00 CET (Malta)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  collect-vacancies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch Live EU Identity, PKI & GovTech Vacancies + Email Alert
+        env:
+          SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          ALERT_TO_EMAIL: ${{ secrets.ALERT_TO_EMAIL }}
+        run: |
+          python3 - << 'EOF'
+          import json, os, urllib.request, re, smtplib, html
+          import xml.etree.ElementTree as ET
+          from email.mime.multipart import MIMEMultipart
+          from email.mime.text import MIMEText
+          from datetime import datetime
+
+          # Load previous job URLs so we only email when brand-new vacancies appear
+          previous_urls = set()
+          if os.path.exists("jobs.json"):
+              try:
+                  with open("jobs.json", "r", encoding="utf-8") as f:
+                      old_data = json.load(f)
+                      for j in old_data.get("jobs", []):
+                          if j.get("url"):
+                              previous_urls.add(j["url"])
+              except Exception:
+                  pass
+
+          jobs = []
+          headers = {'User-Agent': 'Mozilla/5.0 (compatible; EU-Identity-Radar/6.2)'}
+
+          ROLE_RE = re.compile(
+              r'(head|director|vp|vice president|chief|cio|cto|ciso|senior|manager|program|project|delivery|operations|lead|specialist|architect|bid|consultant|product)',
+              re.I
+          )
+          DOMAIN_RE = re.compile(
+              r'(identity|eidas|wallet|passport|biometric|iam|access|trust|security|cyber|digital|card|token|credential|oauth|oidc|pki|hsm|certificate|x\.?509|qtsp|cryptograph|signature|ejbca|thales|veridos|zetes|toppan|entrust|namirial|signicat|veriff|lissi|procivis|iproov|readid|ubiqu|yoti|authlete|validated|signaturit|spruceid|onfido|digicert|keyfactor|primekey|swisssign|globalsign|sectigo|utimaco|infocert|gov|public|system|infrastructure)',
+              re.I
+          )
+
+          TIER1_VENDORS = [
+              'thales', 'veridos', 'zetes', 'toppan', 'entrust', 'namirial',
+              'in groupe', 'idemia', 'bundesdruckerei', 'digicert', 'keyfactor',
+              'primekey', 'swisssign', 'globalsign', 'sectigo', 'utimaco', 'infocert', 'onfido'
+          ]
+
+          def classify_role(title):
+              t = title.lower()
+              if any(k in t for k in ['head of it', 'cio', 'cto', 'head of unit', 'head of sector', 'vp ', 'vice president']):
+                  return 'Head of IT'
+              if any(k in t for k in ['delivery', 'operations', 'service', 'bid', 'forward deployed']):
+                  return 'Delivery & Operations'
+              if any(k in t for k in ['security', 'ciso', 'iam', 'cyber', 'compliance', 'pki', 'hsm', 'cryptograph']):
+                  return 'Identity & Security'
+              return 'Program & Project Management'
+
+          def classify_domain(text):
+              t = text.lower()
+              if any(k in t for k in ['pki', 'hsm', 'certificate', 'x.509', 'x509', 'qtsp', 'root ca', 'cryptograph', 'ejbca', 'digicert', 'keyfactor', 'primekey', 'swisssign', 'globalsign', 'sectigo', 'utimaco', 'trust service']):
+                  return 'PKI, HSM & Trust Services'
+              if any(k in t for k in ['wallet', 'eidas', 'credential', 'lissi', 'procivis', 'gataca', 'spruceid', 'ubiqu']):
+                  return 'EUDI Wallet & eIDAS'
+              if any(k in t for k in ['passport', 'citizen', 'eid', 'biometric', 'eu-lisa', 'card', 'toppan', 'veridos', 'zetes', 'in groupe', 'thales']):
+                  return 'Citizen ID & Passports'
+              if any(k in t for k in ['iam', 'access', 'identity', 'security', 'enisa', 'entrust', 'namirial', 'signicat', 'veriff', 'iproov', 'yoti', 'authlete', 'validated', 'onfido']):
+                  return 'Identity Security & IAM'
+              return 'Executive IT & GovTech'
+
+          def detect_country(text, default_country="Belgium"):
+              t = text.lower()
+              if any(k in t for k in ['malta', 'valletta', 'sliema', 'birkirkara']):
+                  return 'Malta'
+              if any(k in t for k in ['tallinn', 'estonia', 'eu-lisa']):
+                  return 'Estonia (eu-LISA)'
+              if any(k in t for k in ['athens', 'heraklion', 'greece', 'enisa']):
+                  return 'Greece (ENISA)'
+              if any(k in t for k in ['paris', 'strasbourg', 'france', 'courbevoie']):
+                  return 'France'
+              if any(k in t for k in ['prague', 'czech', 'euspa']):
+                  return 'Czechia'
+              if any(k in t for k in ['germany', 'berlin', 'munich', 'frankfurt', 'hamburg', 'aachen', 'utimaco']):
+                  return 'Germany'
+              if any(k in t for k in ['netherlands', 'amsterdam', 'rotterdam', 'enschede', 'delft', 'ubiqu']):
+                  return 'Netherlands'
+              if any(k in t for k in ['italy', 'senigallia', 'milan', 'rome', 'namirial', 'infocert']):
+                  return 'Italy'
+              if any(k in t for k in ['spain', 'madrid', 'barcelona', 'validated', 'signaturit']):
+                  return 'Spain'
+              if any(k in t for k in ['london', 'uk', 'united kingdom', 'maidstone', 'yoti', 'iproov', 'onfido', 'globalsign']):
+                  return 'United Kingdom (Yoti)'
+              if any(k in t for k in ['belgium', 'brussels', 'leuven']):
+                  return 'Belgium'
+              if any(k in t for k in ['remote', 'emea', 'europe', 'switzerland', 'zurich', 'swisssign', 'sweden', 'stockholm', 'poland', 'warsaw', 'ireland', 'dublin']):
+                  return 'Remote'
+              return default_country
+
+          def is_europe_relevant(loc_text):
+              t = (loc_text or "").lower()
+              if not t:
+                  return True
+              eu_markers = [
+                  'europe', 'emea', 'remote', 'global', 'anywhere', 'malta', 'germany', 'berlin', 'munich', 'aachen',
+                  'france', 'paris', 'netherlands', 'amsterdam', 'rotterdam', 'belgium', 'brussels', 'leuven',
+                  'spain', 'madrid', 'barcelona', 'italy', 'milan', 'rome', 'estonia', 'tallinn',
+                  'greece', 'athens', 'czech', 'prague', 'uk', 'united kingdom', 'london', 'maidstone',
+                  'ireland', 'dublin', 'poland', 'warsaw', 'sweden', 'stockholm', 'austria', 'vienna',
+                  'switzerland', 'zurich', 'portugal', 'lisbon', 'nordic', 'dach'
+              ]
+              return any(m in t for m in eu_markers)
+
+          def fetch_json(url, payload=None):
+              data_bytes = json.dumps(payload).encode() if payload is not None else None
+              req_headers = {**headers, "Content-Type": "application/json"} if payload is not None else headers
+              req = urllib.request.Request(url, data=data_bytes, headers=req_headers, method="POST" if payload is not None else "GET")
+              with urllib.request.urlopen(req, timeout=20) as resp:
+                  return json.loads(resp.read().decode("utf-8", errors="ignore"))
+
+          # 1. Greenhouse Public API
+          gh_host = "https://" + "boards-api.greenhouse.io/v1/boards/"
+          greenhouse_boards = [
+              {"slug": "keyfactor", "company": "Keyfactor (PrimeKey / EJBCA)", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Remote", "domain_hint": "PKI, HSM & Trust Services"},
+              {"slug": "digicert", "company": "DigiCert", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Remote", "domain_hint": "PKI, HSM & Trust Services"},
+              {"slug": "veriff", "company": "Veriff", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "Estonia (eu-LISA)", "domain_hint": None},
+              {"slug": "onfido", "company": "Onfido (Entrust)", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "United Kingdom (Yoti)", "domain_hint": None}
+          ]
+          for gh in greenhouse_boards:
+              try:
+                  data = fetch_json(gh_host + gh["slug"] + "/jobs")
+                  for item in data.get("jobs", []):
+                      title = item.get("title", "")
+                      loc = (item.get("location") or {}).get("name", "")
+                      if ROLE_RE.search(title) and is_europe_relevant(loc):
+                          jobs.append({
+                              "title": title,
+                              "company": gh["company"],
+                              "tier": gh["tier"],
+                              "isDirectRole": True,
+                              "country": detect_country(loc, gh["default_country"]),
+                              "city": loc or "Europe",
+                              "roleTrack": classify_role(title),
+                              "domain": gh["domain_hint"] or classify_domain(f"{gh['company']} {title}"),
+                              "source": f"{gh['company']} ATS",
+                              "posted": (item.get("updated_at") or datetime.now().strftime("%Y-%m-%d"))[:10],
+                              "summary": f"Published vacancy at {gh['company']} ({loc or 'EMEA'}) in digital identity, PKI trust services, or platform delivery.",
+                              "url": item.get("absolute_url", "")
+                          })
+              except Exception as e:
+                  print(f"Greenhouse {gh['slug']} error: {e}")
+
+          # 2. Lever Public API
+          lv_host = "https://" + "api.lever.co/v0/postings/"
+          for lv in [{"slug": "iproov", "company": "iProov", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "United Kingdom (Yoti)"}]:
+              try:
+                  postings = fetch_json(lv_host + lv["slug"] + "?mode=json")
+                  for item in postings:
+                      title = item.get("text", "")
+                      loc = (item.get("categories") or {}).get("location", "London / EMEA")
+                      if ROLE_RE.search(title) and is_europe_relevant(loc):
+                          jobs.append({
+                              "title": title,
+                              "company": lv["company"],
+                              "tier": lv["tier"],
+                              "isDirectRole": True,
+                              "country": detect_country(loc, lv["default_country"]),
+                              "city": loc,
+                              "roleTrack": classify_role(title),
+                              "domain": "Citizen ID & Passports",
+                              "source": "iProov ATS",
+                              "posted": datetime.now().strftime("%Y-%m-%d"),
+                              "summary": (item.get("descriptionPlain") or "Biometric identity verification and sovereign border/citizen authentication.")[:185] + "...",
+                              "url": item.get("hostedUrl", "")
+                          })
+              except Exception as e:
+                  print(f"Lever {lv['slug']} error: {e}")
+
+          # 3. SmartRecruiters Public API (Entrust)
+          sr_host = "https://" + "smartrecruiters.com"
+          sr_web = "https://" + "smartrecruiters.com"
+          for sr in [{"slug": "Entrust", "company": "Entrust", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Remote"}]:
+              try:
+                  data = fetch_json(sr_host + sr["slug"] + "/postings?limit=100")
+                  for item in data.get("content", []):
+                      title = item.get("name", "")
+                      loc_obj = item.get("location") or {}
+                      city = loc_obj.get("city", "")
+                      country_name = loc_obj.get("country", "")
+                      loc_str = f"{city}, {country_name}".strip(", ") or "EMEA"
+                      post_id = item.get("id", "")
+                      if ROLE_RE.search(title) and is_europe_relevant(loc_str):
+                          jobs.append({
+                              "title": title,
+                              "company": sr["company"],
+                              "tier": sr["tier"],
+                              "isDirectRole": True,
+                              "country": detect_country(loc_str, sr["default_country"]),
+                              "city": loc_str,
+                              "roleTrack": classify_role(title),
+                              "domain": classify_domain(f"Entrust PKI {title}"),
+                              "source": "Entrust ATS",
+                              "posted": (item.get("releasedDate") or datetime.now().strftime("%Y-%m-%d"))[:10],
+                              "summary": f"Entrust opening ({loc_str}) across PKI infrastructure, HSM cryptography, ePassport issuance, and identity security.",
+                              "url": f"{sr_web}{sr['slug']}/{post_id}"
+                          })
+              except Exception as e:
+                  print(f"SmartRecruiters {sr['slug']} error: {e}")
+
+          # 4. Workable Public API (Yoti, GlobalSign)
+          wk_api = "https://" + "workable.com"
+          wk_web = "https://" + "workable.com"
+          workable_boards = [
+              {"slug": "yoti", "company": "Yoti", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "United Kingdom (Yoti)", "domain_hint": "Identity Security & IAM"},
+              {"slug": "globalsign", "company": "GlobalSign", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Belgium", "domain_hint": "PKI, HSM & Trust Services"}
+          ]
+          for wk_cfg in workable_boards:
+              try:
+                  wk = fetch_json(wk_api + wk_cfg["slug"] + "/jobs", {"query": "", "location": [], "department": [], "worktype": []})
+                  for item in wk.get("results", []):
+                      title = item.get("title", "")
+                      loc_obj = item.get("location") or {}
+                      city = loc_obj.get("city") or loc_obj.get("country") or "EMEA / Hybrid"
+                      if ROLE_RE.search(title) and is_europe_relevant(city):
+                          shortcode = item.get("shortcode", "")
+                          jobs.append({
+                              "title": title,
+                              "company": wk_cfg["company"],
+                              "tier": wk_cfg["tier"],
+                              "isDirectRole": True,
+                              "country": detect_country(city, wk_cfg["default_country"]),
+                              "city": city,
+                              "roleTrack": classify_role(title),
+                              "domain": wk_cfg["domain_hint"],
+                              "source": f"{wk_cfg['company']} ATS",
+                              "posted": (item.get("published") or datetime.now().strftime("%Y-%m-%d"))[:10],
+                              "summary": f"Published opening at {wk_cfg['company']} ({city}) in digital trust, PKI/CA operations, and reusable identity.",
+                              "url": f"{wk_web}{wk_cfg['slug']}/j/{shortcode}/" if shortcode else f"{wk_web}{wk_cfg['slug']}/"
+                          })
+              except Exception as e:
+                  print(f"Workable {wk_cfg['slug']} error: {e}")
+
+          # 5. Ashby Public API (SpruceID)
+          ashby_url = "https://" + "ashbyhq.com"
+          try:
+              ashby = fetch_json(ashby_url)
+              for item in ashby.get("jobs", []):
+                  title = item.get("title", "")
+                  loc = item.get("location", "Remote")
+                  if ROLE_RE.search(title) and is_europe_relevant(loc):
+                      jobs.append({
+                          "title": title,
+                          "company": "SpruceID",
+                          "tier": "EUDI Wallet & Identity Scale-Ups",
+                          "isDirectRole": True,
+                          "country": "Remote" if "remote" in loc.lower() else detect_country(loc, "Remote"),
+                          "city": loc,
+                          "roleTrack": classify_role(title),
+                          "domain": "EUDI Wallet & eIDAS",
+                          "source": "SpruceID ATS",
+                          "posted": (item.get("publishedAt") or datetime.now().strftime("%Y-%m-%d"))[:10],
+                          "summary": "Verifiable credentials, mobile driver's licenses (mDL), and EUDI-aligned open-source wallet infrastructure.",
+                          "url": item.get("jobUrl", "")
+                      })
+          except Exception as e:
+              print(f"Ashby spruceid error: {e}")
+
+          # 6. Teamtailor & EU Official RSS Feeds
+          rss_sources = [
+              {"name": "TOPPAN Security", "url": "https://" + "teamtailor.com", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Malta", "strict_filter": False},
+              {"name": "Signicat / ReadID", "url": "https://" + "teamtailor.com", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "Netherlands", "strict_filter": False},
+              {"name": "EU Agencies Network (EUAN)", "url": "https://" + "agencies-network.europa.eu/node/144/rss_en", "tier": "Public Sector & EU Agencies", "default_country": "Belgium", "strict_filter": True},
+              {"name": "EU Remote Jobs", "url": "https://" + "euremotejobs.com", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "Remote", "strict_filter": True}
+          ]
+          for src in rss_sources:
+              try:
+                  req = urllib.request.Request(src["url"], headers=headers)
+                  with urllib.request.urlopen(req, timeout=20) as resp:
+                      root = ET.fromstring(resp.read())
+                      for item in root.findall(".//item"):
+                          title = (item.findtext("title") or "").strip()
+                          link = (item.findtext("link") or "").strip()
+                          desc_raw = item.findtext("description") or ""
+                          desc_clean = re.sub(r'\s+', ' ', re.sub(r'<[^<]+?>', ' ', desc_raw)).strip()
+                          pub_date = (item.findtext("pubDate") or datetime.now().strftime("%Y-%m-%d"))[:16]
+                          combined = f"{title} {desc_clean}"
+
+                          if src["strict_filter"] and not (ROLE_RE.search(title) and DOMAIN_RE.search(combined)):
+                              continue
+
+                          country = detect_country(combined, src["default_country"])
+                          jobs.append({
+                              "title": title,
+                              "company": src["name"],
+                              "tier": src["tier"],
+                              "isDirectRole": True,
+                              "country": country,
+                              "city": country,
+                              "roleTrack": classify_role(title),
+                              "domain": classify_domain(f"{src['name']} {combined}"),
+                              "source": src["name"],
+                              "posted": pub_date,
+                              "summary": (desc_clean[:185] + "...") if len(desc_clean) > 185 else desc_clean,
+                              "url": link
+                          })
+              except Exception as e:
+                  print(f"RSS {src['name']} error: {e}")
+
+          # 7. Arbeitnow Free European JSON API (Pages 1-5)
+          arb_base = "https://" + "arbeitnow.com"
+          for page in [1, 2, 3, 4, 5]:
+              try:
+                  data = fetch_json(f"{arb_base}{page}")
+                  for item in data.get("data", []):
+                      title = item.get("title", "")
+                      company = item.get("company_name", "EU Employer")
+                      desc_clean = re.sub(r'\s+', ' ', re.sub(r'<[^<]+?>', ' ', item.get("description", ""))).strip()
+                      combined = f"{title} {company} {desc_clean}"
+
+                      if ROLE_RE.search(title) and DOMAIN_RE.search(combined):
+                          loc = item.get("location", "Europe")
+                          country = "Remote" if item.get("remote") else detect_country(f"{loc} {company}", "Germany")
+                          is_tier1 = any(v in combined.lower() for v in TIER1_VENDORS)
+                          jobs.append({
+                              "title": title,
+                              "company": company,
+                              "tier": "Tier-1 Citizen ID & Tokens" if is_tier1 else "EUDI Wallet & Identity Scale-Ups",
+                              "isDirectRole": True,
+                              "country": country,
+                              "city": loc,
+                              "roleTrack": classify_role(title),
+                              "domain": classify_domain(combined),
+                              "source": "Arbeitnow EU",
+                              "posted": datetime.now().strftime("%Y-%m-%d"),
+                              "summary": (desc_clean[:185] + "...") if len(desc_clean) > 185 else desc_clean,
+                              "url": item.get("url", "")
+                          })
+              except Exception as e:
+                  print(f"Arbeitnow page {page} error: {e}")
+
+          seen = set()
+          unique_jobs = []
+          for j in jobs:
+              key = f"{j['title'].lower()}|{j['url']}"
+              if key not in seen and j['url']:
+                  seen.add(key)
+                  unique_jobs.append(j)
+
+          final_jobs = unique_jobs[:150]
+          with open("jobs.json", "w", encoding="utf-8") as f:
+              json.dump({
+                  "updated": datetime.utcnow().isoformat() + "Z",
+                  "count": len(final_jobs),
+                  "jobs": final_jobs
+              }, f, indent=2, ensure_ascii=False)
+
+          # Detect brand-new vacancies not in previous jobs.json
+          new_jobs = [j for j in final_jobs if j["url"] not in previous_urls]
+          print(f"TOTAL SAVED: {len(final_jobs)} | NEW TODAY: {len(new_jobs)}")
+
+          smtp_user = os.environ.get("SMTP_EMAIL", "").strip()
+          smtp_pass = os.environ.get("SMTP_PASSWORD", "").strip()
+          alert_to = os.environ.get("ALERT_TO_EMAIL", "").strip() or smtp_user
+
+          if new_jobs and smtp_user and smtp_pass:
+              smtp_host = "office365.com" if any(d in smtp_user.lower() for d in ["@outlook.", "@hotmail.", "@live."]) else "gmail.com"
+              msg = MIMEMultipart("alternative")
+              msg["Subject"] = f"[EU Identity Radar] {len(new_jobs)} New Vacancy Alert ({datetime.now().strftime('%d %b %Y')})"
+              msg["From"] = f"EU Identity Radar <{smtp_user}>"
+              msg["To"] = alert_to
+
+              text_lines = [f"{len(new_jobs)} new matching EU Identity / PKI / IT Leadership vacancies found:\n"]
+              html_cards = []
+              for j in new_jobs[:25]:
+                  text_lines.append(f"- {j['title']} | {j['company']} ({j['city']}) [{j['domain']}]\n  {j['url']}\n")
+                  html_cards.append(f"""
+                    <div style="border:1px solid #e2e8f0;border-radius:8px;padding:14px;margin-bottom:12px;background:#ffffff;">
+                      <div style="font-size:11px;font-weight:bold;color:#0891b2;text-transform:uppercase;">{html.escape(j['domain'])} &bull; {html.escape(j['tier'])}</div>
+                      <div style="font-size:16px;font-weight:bold;color:#0f172a;margin:4px 0;">{html.escape(j['title'])}</div>
+                      <div style="font-size:13px;color:#059669;font-weight:600;">{html.escape(j['company'])} <span style="color:#64748b;font-weight:normal;">&bull; {html.escape(j['city'])}</span></div>
+                      <p style="font-size:13px;color:#334155;margin:8px 0 10px;">{html.escape(j['summary'])}</p>
+                      <a href="{html.escape(j['url'])}" style="display:inline-block;padding:8px 14px;background:#0891b2;color:#ffffff;text-decoration:none;border-radius:6px;font-size:12px;font-weight:bold;">Open Vacancy &rarr;</a>
+                    </div>
+                  """)
+
+              html_body = f"""
+              <html><body style="font-family:Arial,sans-serif;background:#f8fafc;padding:20px;color:#0f172a;">
+                <div style="max-width:640px;margin:0 auto;">
+                  <h2 style="margin:0 0 6px;color:#0f172a;">EU Identity &amp; IT Leadership Radar</h2>
+                  <p style="margin:0 0 18px;font-size:14px;color:#475569;"><strong>{len(new_jobs)} new matching vacancy(s)</strong> detected today:</p>
+                  {''.join(html_cards)}
+                </div>
+              </body></html>
+              """
+
+              msg.attach(MIMEText("\n".join(text_lines), "plain", "utf-8"))
+              msg.attach(MIMEText(html_body, "html", "utf-8"))
+
+              with smtplib.SMTP(smtp_host, 587, timeout=20) as server:
+                  server.starttls()
+                  server.login(smtp_user, smtp_pass)
+                  server.sendmail(smtp_user, [alert_to], msg.as_string())
+              print(f"Email alert sent to {alert_to} for {len(new_jobs)} new jobs.")
+          EOF
+
+      - name: Commit updated jobs.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add jobs.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update EU identity, PKI & trust service vacancies" && git push)
