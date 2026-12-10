@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch Identity, PKI & Trust Service Vendors, EU Agencies & Open EU Feeds
+      - name: Fetch Live EU Identity, PKI & GovTech Vacancies
         run: |
           python3 - << 'EOF'
           import json, urllib.request, re
@@ -22,28 +22,28 @@ jobs:
           from datetime import datetime
 
           jobs = []
-          headers = {'User-Agent': 'Mozilla/5.0 (compatible; EU-Identity-Radar/5.1)'}
+          headers = {'User-Agent': 'Mozilla/5.0 (compatible; EU-Identity-Radar/6.0)'}
 
           ROLE_RE = re.compile(
-              r'(head|director|vp|vice president|chief|cio|cto|ciso|senior.*manager|program|project|delivery|operations|lead|specialist|architect|bid manager|forward deployed)',
+              r'(head|director|vp|vice president|chief|cio|cto|ciso|senior|manager|program|project|delivery|operations|lead|specialist|architect|bid|consultant|product)',
               re.I
           )
           DOMAIN_RE = re.compile(
-              r'(identity|eidas|wallet|passport|biometric|iam|access|trust|security|cyber|digital|card|token|credential|oauth|oidc|pki|hsm|hardware security module|certificate authority|x\.?509|qtsp|root ca|cryptograph|signature|ejbca|thales|veridos|zetes|toppan|entrust|namirial|signicat|veriff|lissi|procivis|iproov|readid|ubiqu|yoti|authlete|validated id|signaturit|spruceid|onfido|digicert|keyfactor|primekey|swisssign|globalsign|sectigo|utimaco|infocert|certinomis)',
+              r'(identity|eidas|wallet|passport|biometric|iam|access|trust|security|cyber|digital|card|token|credential|oauth|oidc|pki|hsm|certificate|x\.?509|qtsp|cryptograph|signature|ejbca|thales|veridos|zetes|toppan|entrust|namirial|signicat|veriff|lissi|procivis|iproov|readid|ubiqu|yoti|authlete|validated|signaturit|spruceid|onfido|digicert|keyfactor|primekey|swisssign|globalsign|sectigo|utimaco|infocert|gov|public|system|infrastructure)',
               re.I
           )
 
           TIER1_VENDORS = [
               'thales', 'veridos', 'zetes', 'toppan', 'entrust', 'namirial',
               'in groupe', 'idemia', 'bundesdruckerei', 'digicert', 'keyfactor',
-              'primekey', 'swisssign', 'globalsign', 'sectigo', 'utimaco', 'infocert'
+              'primekey', 'swisssign', 'globalsign', 'sectigo', 'utimaco', 'infocert', 'onfido'
           ]
 
           def classify_role(title):
               t = title.lower()
-              if any(k in t for k in ['head of it', 'cio', 'cto', 'head of unit', 'head of sector']):
+              if any(k in t for k in ['head of it', 'cio', 'cto', 'head of unit', 'head of sector', 'vp ', 'vice president']):
                   return 'Head of IT'
-              if any(k in t for k in ['delivery', 'operations', 'service', 'bid manager', 'forward deployed']):
+              if any(k in t for k in ['delivery', 'operations', 'service', 'bid', 'forward deployed']):
                   return 'Delivery & Operations'
               if any(k in t for k in ['security', 'ciso', 'iam', 'cyber', 'compliance', 'pki', 'hsm', 'cryptograph']):
                   return 'Identity & Security'
@@ -51,13 +51,13 @@ jobs:
 
           def classify_domain(text):
               t = text.lower()
-              if any(k in t for k in ['pki', 'hsm', 'hardware security module', 'certificate authority', 'x.509', 'x509', 'qtsp', 'root ca', 'cryptograph', 'ejbca', 'digicert', 'keyfactor', 'primekey', 'swisssign', 'globalsign', 'sectigo', 'utimaco', 'trust service']):
+              if any(k in t for k in ['pki', 'hsm', 'certificate', 'x.509', 'x509', 'qtsp', 'root ca', 'cryptograph', 'ejbca', 'digicert', 'keyfactor', 'primekey', 'swisssign', 'globalsign', 'sectigo', 'utimaco', 'trust service']):
                   return 'PKI, HSM & Trust Services'
               if any(k in t for k in ['wallet', 'eidas', 'credential', 'lissi', 'procivis', 'gataca', 'spruceid', 'ubiqu']):
                   return 'EUDI Wallet & eIDAS'
               if any(k in t for k in ['passport', 'citizen', 'eid', 'biometric', 'eu-lisa', 'card', 'toppan', 'veridos', 'zetes', 'in groupe', 'thales']):
                   return 'Citizen ID & Passports'
-              if any(k in t for k in ['iam', 'access', 'identity', 'security', 'enisa', 'entrust', 'namirial', 'signicat', 'veriff', 'iproov', 'yoti', 'authlete', 'validated id', 'onfido']):
+              if any(k in t for k in ['iam', 'access', 'identity', 'security', 'enisa', 'entrust', 'namirial', 'signicat', 'veriff', 'iproov', 'yoti', 'authlete', 'validated', 'onfido']):
                   return 'Identity Security & IAM'
               return 'Executive IT & GovTech'
 
@@ -69,7 +69,7 @@ jobs:
                   return 'Estonia (eu-LISA)'
               if any(k in t for k in ['athens', 'heraklion', 'greece', 'enisa']):
                   return 'Greece (ENISA)'
-              if any(k in t for k in ['paris', 'strasbourg', 'france', 'courbevoie', 'certinomis']):
+              if any(k in t for k in ['paris', 'strasbourg', 'france', 'courbevoie']):
                   return 'France'
               if any(k in t for k in ['prague', 'czech', 'euspa']):
                   return 'Czechia'
@@ -79,29 +79,39 @@ jobs:
                   return 'Netherlands'
               if any(k in t for k in ['italy', 'senigallia', 'milan', 'rome', 'namirial', 'infocert']):
                   return 'Italy'
-              if any(k in t for k in ['spain', 'madrid', 'barcelona', 'validated id', 'signaturit']):
+              if any(k in t for k in ['spain', 'madrid', 'barcelona', 'validated', 'signaturit']):
                   return 'Spain'
               if any(k in t for k in ['london', 'uk', 'united kingdom', 'maidstone', 'yoti', 'iproov', 'onfido', 'globalsign']):
                   return 'United Kingdom (Yoti)'
               if any(k in t for k in ['belgium', 'brussels', 'leuven']):
                   return 'Belgium'
-              if 'remote' in t or 'emea' in t or 'europe' in t or 'switzerland' in t or 'zurich' in t or 'swisssign' in t:
+              if any(k in t for k in ['remote', 'emea', 'europe', 'switzerland', 'zurich', 'swisssign', 'sweden', 'stockholm', 'poland', 'warsaw', 'ireland', 'dublin']):
                   return 'Remote'
               return default_country
 
           def is_europe_relevant(loc_text):
               t = (loc_text or "").lower()
+              if not t:
+                  return True
               eu_markers = [
-                  'europe', 'emea', 'remote', 'malta', 'germany', 'berlin', 'munich', 'aachen',
-                  'france', 'paris', 'netherlands', 'amsterdam', 'rotterdam', 'belgium',
-                  'brussels', 'leuven', 'spain', 'madrid', 'barcelona', 'italy', 'milan', 'rome',
-                  'estonia', 'tallinn', 'greece', 'athens', 'czech', 'prague', 'uk',
-                  'united kingdom', 'london', 'maidstone', 'ireland', 'dublin', 'poland', 'warsaw',
-                  'sweden', 'stockholm', 'austria', 'vienna', 'switzerland', 'zurich', 'portugal', 'lisbon'
+                  'europe', 'emea', 'remote', 'global', 'anywhere', 'malta', 'germany', 'berlin', 'munich', 'aachen',
+                  'france', 'paris', 'netherlands', 'amsterdam', 'rotterdam', 'belgium', 'brussels', 'leuven',
+                  'spain', 'madrid', 'barcelona', 'italy', 'milan', 'rome', 'estonia', 'tallinn',
+                  'greece', 'athens', 'czech', 'prague', 'uk', 'united kingdom', 'london', 'maidstone',
+                  'ireland', 'dublin', 'poland', 'warsaw', 'sweden', 'stockholm', 'austria', 'vienna',
+                  'switzerland', 'zurich', 'portugal', 'lisbon', 'nordic', 'dach'
               ]
               return any(m in t for m in eu_markers)
 
-          # 1. Greenhouse Public JSON Boards
+          def fetch_json(url, payload=None):
+              data_bytes = json.dumps(payload).encode() if payload is not None else None
+              req_headers = {**headers, "Content-Type": "application/json"} if payload is not None else headers
+              req = urllib.request.Request(url, data=data_bytes, headers=req_headers, method="POST" if payload is not None else "GET")
+              with urllib.request.urlopen(req, timeout=20) as resp:
+                  return json.loads(resp.read().decode("utf-8", errors="ignore"))
+
+          # 1. Greenhouse Public API
+          gh_host = "https://" + "boards-api.greenhouse.io/v1/boards/"
           greenhouse_boards = [
               {"slug": "keyfactor", "company": "Keyfactor (PrimeKey / EJBCA)", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Remote", "domain_hint": "PKI, HSM & Trust Services"},
               {"slug": "digicert", "company": "DigiCert", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Remote", "domain_hint": "PKI, HSM & Trust Services"},
@@ -110,198 +120,171 @@ jobs:
           ]
           for gh in greenhouse_boards:
               try:
-                  url = f"https://greenhouse.io{gh['slug']}/jobs?content=true"
-                  req = urllib.request.Request(url, headers=headers)
-                  with urllib.request.urlopen(req, timeout=20) as resp:
-                      data = json.loads(resp.read().decode())
-                      for item in data.get("jobs", []):
-                          title = item.get("title", "")
-                          loc = (item.get("location") or {}).get("name", "")
-                          if ROLE_RE.search(title) and is_europe_relevant(loc):
-                              jobs.append({
-                                  "title": title,
-                                  "company": gh["company"],
-                                  "tier": gh["tier"],
-                                  "isDirectRole": True,
-                                  "country": detect_country(loc, gh["default_country"]),
-                                  "city": loc or "Europe",
-                                  "roleTrack": classify_role(title),
-                                  "domain": gh["domain_hint"] or classify_domain(f"{gh['company']} {title}"),
-                                  "source": f"{gh['company']} Greenhouse",
-                                  "posted": (item.get("updated_at") or datetime.now().strftime("%Y-%m-%d"))[:10],
-                                  "summary": f"Direct opening at {gh['company']} ({loc}) covering PKI/CA trust services, EJBCA, or identity verification delivery.",
-                                  "url": item.get("absolute_url", "")
-                              })
+                  data = fetch_json(gh_host + gh["slug"] + "/jobs")
+                  count = 0
+                  for item in data.get("jobs", []):
+                      title = item.get("title", "")
+                      loc = (item.get("location") or {}).get("name", "")
+                      if ROLE_RE.search(title) and is_europe_relevant(loc):
+                          jobs.append({
+                              "title": title,
+                              "company": gh["company"],
+                              "tier": gh["tier"],
+                              "isDirectRole": True,
+                              "country": detect_country(loc, gh["default_country"]),
+                              "city": loc or "Europe",
+                              "roleTrack": classify_role(title),
+                              "domain": gh["domain_hint"] or classify_domain(f"{gh['company']} {title}"),
+                              "source": f"{gh['company']} ATS",
+                              "posted": (item.get("updated_at") or datetime.now().strftime("%Y-%m-%d"))[:10],
+                              "summary": f"Published vacancy at {gh['company']} ({loc or 'EMEA'}) in digital identity, PKI trust services, or platform delivery.",
+                              "url": item.get("absolute_url", "")
+                          })
+                          count += 1
+                  print(f"Greenhouse {gh['slug']}: {count} roles")
               except Exception as e:
-                  print(f"Greenhouse {gh['slug']} skip: {e}")
+                  print(f"Greenhouse {gh['slug']} error: {e}")
 
-          # 2. Lever Public Postings API
-          lever_boards = [
-              {"slug": "iproov", "company": "iProov", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "United Kingdom (Yoti)"}
-          ]
-          for lv in lever_boards:
+          # 2. Lever Public API
+          lv_host = "https://" + "api.lever.co/v0/postings/"
+          for lv in [{"slug": "iproov", "company": "iProov", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "United Kingdom (Yoti)"}]:
               try:
-                  url = f"https://lever.co{lv['slug']}?mode=json"
-                  req = urllib.request.Request(url, headers=headers)
-                  with urllib.request.urlopen(req, timeout=20) as resp:
-                      postings = json.loads(resp.read().decode())
-                      for item in postings:
-                          title = item.get("text", "")
-                          loc = (item.get("categories") or {}).get("location", "London / EMEA")
-                          if ROLE_RE.search(title) and is_europe_relevant(loc):
-                              jobs.append({
-                                  "title": title,
-                                  "company": lv["company"],
-                                  "tier": lv["tier"],
-                                  "isDirectRole": True,
-                                  "country": detect_country(loc, lv["default_country"]),
-                                  "city": loc,
-                                  "roleTrack": classify_role(title),
-                                  "domain": "Citizen ID & Passports",
-                                  "source": f"{lv['company']} Lever",
-                                  "posted": datetime.now().strftime("%Y-%m-%d"),
-                                  "summary": (item.get("descriptionPlain") or "Biometric authentication and sovereign border/citizen identity verification.")[:185] + "...",
-                                  "url": item.get("hostedUrl", "")
-                              })
+                  postings = fetch_json(lv_host + lv["slug"] + "?mode=json")
+                  count = 0
+                  for item in postings:
+                      title = item.get("text", "")
+                      loc = (item.get("categories") or {}).get("location", "London / EMEA")
+                      if ROLE_RE.search(title) and is_europe_relevant(loc):
+                          jobs.append({
+                              "title": title,
+                              "company": lv["company"],
+                              "tier": lv["tier"],
+                              "isDirectRole": True,
+                              "country": detect_country(loc, lv["default_country"]),
+                              "city": loc,
+                              "roleTrack": classify_role(title),
+                              "domain": "Citizen ID & Passports",
+                              "source": "iProov ATS",
+                              "posted": datetime.now().strftime("%Y-%m-%d"),
+                              "summary": (item.get("descriptionPlain") or "Biometric identity verification and sovereign border/citizen authentication.")[:185] + "...",
+                              "url": item.get("hostedUrl", "")
+                          })
+                          count += 1
+                  print(f"Lever {lv['slug']}: {count} roles")
               except Exception as e:
-                  print(f"Lever {lv['slug']} skip: {e}")
+                  print(f"Lever {lv['slug']} error: {e}")
 
-          # 3. SmartRecruiters Public Postings API
-          sr_boards = [
-              {"slug": "Entrust", "company": "Entrust", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Remote"}
-          ]
-          for sr in sr_boards:
+          # 3. SmartRecruiters Public API (Entrust)
+          sr_host = "https://" + "smartrecruiters.com"
+          sr_web = "https://" + "smartrecruiters.com"
+          for sr in [{"slug": "Entrust", "company": "Entrust", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Remote"}]:
               try:
-                  url = f"https://smartrecruiters.com{sr['slug']}/postings?limit=100"
-                  req = urllib.request.Request(url, headers=headers)
-                  with urllib.request.urlopen(req, timeout=20) as resp:
-                      data = json.loads(resp.read().decode())
-                      for item in data.get("content", []):
-                          title = item.get("name", "")
-                          loc_obj = item.get("location") or {}
-                          city = loc_obj.get("city", "")
-                          country_name = loc_obj.get("country", "")
-                          loc_str = f"{city}, {country_name}".strip(", ") or "EMEA"
-                          post_id = item.get("id", "")
-                          if ROLE_RE.search(title) and is_europe_relevant(loc_str):
-                              jobs.append({
-                                  "title": title,
-                                  "company": sr["company"],
-                                  "tier": sr["tier"],
-                                  "isDirectRole": True,
-                                  "country": detect_country(loc_str, sr["default_country"]),
-                                  "city": loc_str,
-                                  "roleTrack": classify_role(title),
-                                  "domain": classify_domain(f"Entrust PKI {title}"),
-                                  "source": "Entrust SmartRecruiters",
-                                  "posted": (item.get("releasedDate") or datetime.now().strftime("%Y-%m-%d"))[:10],
-                                  "summary": f"Entrust role ({loc_str}) spanning PKI infrastructure, HSM cryptography, ePassport issuance, and identity security.",
-                                  "url": f"https://smartrecruiters.com{sr['slug']}/{post_id}" if post_id else "https://entrust.com"
-                              })
+                  data = fetch_json(sr_host + sr["slug"] + "/postings?limit=100")
+                  count = 0
+                  for item in data.get("content", []):
+                      title = item.get("name", "")
+                      loc_obj = item.get("location") or {}
+                      city = loc_obj.get("city", "")
+                      country_name = loc_obj.get("country", "")
+                      loc_str = f"{city}, {country_name}".strip(", ") or "EMEA"
+                      post_id = item.get("id", "")
+                      if ROLE_RE.search(title) and is_europe_relevant(loc_str):
+                          jobs.append({
+                              "title": title,
+                              "company": sr["company"],
+                              "tier": sr["tier"],
+                              "isDirectRole": True,
+                              "country": detect_country(loc_str, sr["default_country"]),
+                              "city": loc_str,
+                              "roleTrack": classify_role(title),
+                              "domain": classify_domain(f"Entrust PKI {title}"),
+                              "source": "Entrust ATS",
+                              "posted": (item.get("releasedDate") or datetime.now().strftime("%Y-%m-%d"))[:10],
+                              "summary": f"Entrust opening ({loc_str}) across PKI infrastructure, HSM cryptography, ePassport issuance, and identity security.",
+                              "url": f"{sr_web}{sr['slug']}/{post_id}"
+                          })
+                          count += 1
+                  print(f"SmartRecruiters {sr['slug']}: {count} roles")
               except Exception as e:
-                  print(f"SmartRecruiters {sr['slug']} skip: {e}")
+                  print(f"SmartRecruiters {sr['slug']} error: {e}")
 
-          # 4. Workable Public JSON Feeds (Yoti, GlobalSign)
+          # 4. Workable Public API (Yoti, GlobalSign)
+          wk_api = "https://" + "workable.com"
+          wk_web = "https://" + "workable.com"
           workable_boards = [
               {"slug": "yoti", "company": "Yoti", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "United Kingdom (Yoti)", "domain_hint": "Identity Security & IAM"},
               {"slug": "globalsign", "company": "GlobalSign", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Belgium", "domain_hint": "PKI, HSM & Trust Services"}
           ]
           for wk_cfg in workable_boards:
               try:
-                  req = urllib.request.Request(
-                      f"https://workable.com{wk_cfg['slug']}/jobs",
-                      data=json.dumps({"query": "", "location": [], "department": [], "worktype": []}).encode(),
-                      headers={**headers, "Content-Type": "application/json"},
-                      method="POST"
-                  )
-                  with urllib.request.urlopen(req, timeout=15) as resp:
-                      wk = json.loads(resp.read().decode())
-                      for item in wk.get("results", []):
-                          title = item.get("title", "")
-                          loc_obj = item.get("location") or {}
-                          city = loc_obj.get("city") or loc_obj.get("country") or "EMEA / Hybrid"
-                          if ROLE_RE.search(title) and is_europe_relevant(city):
-                              shortcode = item.get("shortcode", "")
-                              jobs.append({
-                                  "title": title,
-                                  "company": wk_cfg["company"],
-                                  "tier": wk_cfg["tier"],
-                                  "isDirectRole": True,
-                                  "country": detect_country(city, wk_cfg["default_country"]),
-                                  "city": city,
-                                  "roleTrack": classify_role(title),
-                                  "domain": wk_cfg["domain_hint"],
-                                  "source": f"{wk_cfg['company']} Workable",
-                                  "posted": (item.get("published") or datetime.now().strftime("%Y-%m-%d"))[:10],
-                                  "summary": f"Direct opening at {wk_cfg['company']} ({city}) across digital trust, PKI/CA operations, and identity verification.",
-                                  "url": f"https://workable.com{wk_cfg['slug']}/j/{shortcode}/" if shortcode else f"https://workable.com{wk_cfg['slug']}/"
-                              })
-              except Exception as e:
-                  print(f"Workable {wk_cfg['slug']} skip: {e}")
-
-          # 5. SpruceID Public Ashby JSON Feed
-          try:
-              req = urllib.request.Request("https://ashbyhq.com", headers=headers)
-              with urllib.request.urlopen(req, timeout=15) as resp:
-                  ashby = json.loads(resp.read().decode())
-                  for item in ashby.get("jobs", []):
+                  wk = fetch_json(wk_api + wk_cfg["slug"] + "/jobs", {"query": "", "location": [], "department": [], "worktype": []})
+                  count = 0
+                  for item in wk.get("results", []):
                       title = item.get("title", "")
-                      loc = item.get("location", "Remote")
-                      if ROLE_RE.search(title) and is_europe_relevant(loc):
+                      loc_obj = item.get("location") or {}
+                      city = loc_obj.get("city") or loc_obj.get("country") or "EMEA / Hybrid"
+                      if ROLE_RE.search(title) and is_europe_relevant(city):
+                          shortcode = item.get("shortcode", "")
                           jobs.append({
                               "title": title,
-                              "company": "SpruceID",
-                              "tier": "EUDI Wallet & Identity Scale-Ups",
+                              "company": wk_cfg["company"],
+                              "tier": wk_cfg["tier"],
                               "isDirectRole": True,
-                              "country": "Remote" if "remote" in loc.lower() else detect_country(loc, "Remote"),
-                              "city": loc,
+                              "country": detect_country(city, wk_cfg["default_country"]),
+                              "city": city,
                               "roleTrack": classify_role(title),
-                              "domain": "EUDI Wallet & eIDAS",
-                              "source": "SpruceID Ashby",
-                              "posted": (item.get("publishedAt") or datetime.now().strftime("%Y-%m-%d"))[:10],
-                              "summary": "Decentralized verifiable credentials, mDL (mobile driver's license), and EUDI-aligned open-source wallet infrastructure.",
-                              "url": item.get("jobUrl", "https://ashbyhq.com")
+                              "domain": wk_cfg["domain_hint"],
+                              "source": f"{wk_cfg['company']} ATS",
+                              "posted": (item.get("published") or datetime.now().strftime("%Y-%m-%d"))[:10],
+                              "summary": f"Published opening at {wk_cfg['company']} ({city}) in digital trust, PKI/CA operations, and reusable identity.",
+                              "url": f"{wk_web}{wk_cfg['slug']}/j/{shortcode}/" if shortcode else f"{wk_web}{wk_cfg['slug']}/"
                           })
+                          count += 1
+                  print(f"Workable {wk_cfg['slug']}: {count} roles")
+              except Exception as e:
+                  print(f"Workable {wk_cfg['slug']} error: {e}")
+
+          # 5. Ashby Public API (SpruceID)
+          ashby_url = "https://" + "ashbyhq.com"
+          try:
+              ashby = fetch_json(ashby_url)
+              count = 0
+              for item in ashby.get("jobs", []):
+                  title = item.get("title", "")
+                  loc = item.get("location", "Remote")
+                  if ROLE_RE.search(title) and is_europe_relevant(loc):
+                      jobs.append({
+                          "title": title,
+                          "company": "SpruceID",
+                          "tier": "EUDI Wallet & Identity Scale-Ups",
+                          "isDirectRole": True,
+                          "country": "Remote" if "remote" in loc.lower() else detect_country(loc, "Remote"),
+                          "city": loc,
+                          "roleTrack": classify_role(title),
+                          "domain": "EUDI Wallet & eIDAS",
+                          "source": "SpruceID ATS",
+                          "posted": (item.get("publishedAt") or datetime.now().strftime("%Y-%m-%d"))[:10],
+                          "summary": "Verifiable credentials, mobile driver's licenses (mDL), and EUDI-aligned open-source wallet infrastructure.",
+                          "url": item.get("jobUrl", "")
+                      })
+                      count += 1
+              print(f"Ashby spruceid: {count} roles")
           except Exception as e:
-              print(f"SpruceID Ashby skip: {e}")
+              print(f"Ashby spruceid error: {e}")
 
-          # 6. Official RSS Feeds (TOPPAN Security, Signicat, EU Agencies, EU Remote)
+          # 6. Teamtailor & EU Official RSS Feeds
           rss_sources = [
-              {
-                  "name": "TOPPAN Security",
-                  "url": "https://teamtailor.com",
-                  "tier": "Tier-1 Citizen ID & Tokens",
-                  "default_country": "Malta",
-                  "strict_filter": False
-              },
-              {
-                  "name": "Signicat / ReadID",
-                  "url": "https://teamtailor.com",
-                  "tier": "EUDI Wallet & Identity Scale-Ups",
-                  "default_country": "Netherlands",
-                  "strict_filter": False
-              },
-              {
-                  "name": "EU Agencies Network (EUAN)",
-                  "url": "https://europa.eu",
-                  "tier": "Public Sector & EU Agencies",
-                  "default_country": "Belgium",
-                  "strict_filter": True
-              },
-              {
-                  "name": "EU Remote Jobs RSS",
-                  "url": "https://euremotejobs.com",
-                  "tier": "EUDI Wallet & Identity Scale-Ups",
-                  "default_country": "Remote",
-                  "strict_filter": True
-              }
+              {"name": "TOPPAN Security", "url": "https://" + "teamtailor.com", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Malta", "strict_filter": False},
+              {"name": "Signicat / ReadID", "url": "https://" + "teamtailor.com", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "Netherlands", "strict_filter": False},
+              {"name": "EU Agencies Network (EUAN)", "url": "https://" + "agencies-network.europa.eu/node/144/rss_en", "tier": "Public Sector & EU Agencies", "default_country": "Belgium", "strict_filter": True},
+              {"name": "EU Remote Jobs", "url": "https://" + "euremotejobs.com", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "Remote", "strict_filter": True}
           ]
-
           for src in rss_sources:
               try:
                   req = urllib.request.Request(src["url"], headers=headers)
                   with urllib.request.urlopen(req, timeout=20) as resp:
                       root = ET.fromstring(resp.read())
+                      count = 0
                       for item in root.findall(".//item"):
                           title = (item.findtext("title") or "").strip()
                           link = (item.findtext("link") or "").strip()
@@ -328,39 +311,43 @@ jobs:
                               "summary": (desc_clean[:185] + "...") if len(desc_clean) > 185 else desc_clean,
                               "url": link
                           })
+                          count += 1
+                      print(f"RSS {src['name']}: {count} roles")
               except Exception as e:
-                  print(f"Skipping {src['name']}: {e}")
+                  print(f"RSS {src['name']} error: {e}")
 
           # 7. Arbeitnow Free European JSON API (Pages 1-5)
+          arb_base = "https://" + "arbeitnow.com"
           for page in [1, 2, 3, 4, 5]:
               try:
-                  req = urllib.request.Request(f"https://arbeitnow.com{page}", headers=headers)
-                  with urllib.request.urlopen(req, timeout=15) as resp:
-                      data = json.loads(resp.read().decode())
-                      for item in data.get("data", []):
-                          title = item.get("title", "")
-                          company = item.get("company_name", "EU Employer")
-                          desc_clean = re.sub(r'\s+', ' ', re.sub(r'<[^<]+?>', ' ', item.get("description", ""))).strip()
-                          combined = f"{title} {company} {desc_clean}"
+                  data = fetch_json(f"{arb_base}{page}")
+                  count = 0
+                  for item in data.get("data", []):
+                      title = item.get("title", "")
+                      company = item.get("company_name", "EU Employer")
+                      desc_clean = re.sub(r'\s+', ' ', re.sub(r'<[^<]+?>', ' ', item.get("description", ""))).strip()
+                      combined = f"{title} {company} {desc_clean}"
 
-                          if ROLE_RE.search(title) and DOMAIN_RE.search(combined):
-                              loc = item.get("location", "Europe")
-                              country = "Remote" if item.get("remote") else detect_country(f"{loc} {company}", "Germany")
-                              is_tier1 = any(v in combined.lower() for v in TIER1_VENDORS)
-                              jobs.append({
-                                  "title": title,
-                                  "company": company,
-                                  "tier": "Tier-1 Citizen ID & Tokens" if is_tier1 else "EUDI Wallet & Identity Scale-Ups",
-                                  "isDirectRole": True,
-                                  "country": country,
-                                  "city": loc,
-                                  "roleTrack": classify_role(title),
-                                  "domain": classify_domain(combined),
-                                  "source": "Arbeitnow EU",
-                                  "posted": datetime.now().strftime("%Y-%m-%d"),
-                                  "summary": (desc_clean[:185] + "...") if len(desc_clean) > 185 else desc_clean,
-                                  "url": item.get("url", "")
-                              })
+                      if ROLE_RE.search(title) and DOMAIN_RE.search(combined):
+                          loc = item.get("location", "Europe")
+                          country = "Remote" if item.get("remote") else detect_country(f"{loc} {company}", "Germany")
+                          is_tier1 = any(v in combined.lower() for v in TIER1_VENDORS)
+                          jobs.append({
+                              "title": title,
+                              "company": company,
+                              "tier": "Tier-1 Citizen ID & Tokens" if is_tier1 else "EUDI Wallet & Identity Scale-Ups",
+                              "isDirectRole": True,
+                              "country": country,
+                              "city": loc,
+                              "roleTrack": classify_role(title),
+                              "domain": classify_domain(combined),
+                              "source": "Arbeitnow EU",
+                              "posted": datetime.now().strftime("%Y-%m-%d"),
+                              "summary": (desc_clean[:185] + "...") if len(desc_clean) > 185 else desc_clean,
+                              "url": item.get("url", "")
+                          })
+                          count += 1
+                  print(f"Arbeitnow page {page}: {count} roles")
               except Exception as e:
                   print(f"Arbeitnow page {page} error: {e}")
 
@@ -378,7 +365,7 @@ jobs:
                   "count": len(unique_jobs),
                   "jobs": unique_jobs[:150]
               }, f, indent=2, ensure_ascii=False)
-          print(f"Saved {len(unique_jobs[:150])} total individual jobs.")
+          print(f"TOTAL SAVED: {len(unique_jobs[:150])}")
           EOF
 
       - name: Commit updated jobs.json
@@ -387,6 +374,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add jobs.json
           git diff --quiet && git diff --staged --quiet || (git commit -m "Update EU identity, PKI & trust service vacancies" && git push)
+
 
 
 
