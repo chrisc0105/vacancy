@@ -22,7 +22,7 @@ jobs:
           from datetime import datetime
 
           jobs = []
-          headers = {'User-Agent': 'Mozilla/5.0 (compatible; EU-Identity-Radar/5.0)'}
+          headers = {'User-Agent': 'Mozilla/5.0 (compatible; EU-Identity-Radar/5.1)'}
 
           ROLE_RE = re.compile(
               r'(head|director|vp|vice president|chief|cio|cto|ciso|senior.*manager|program|project|delivery|operations|lead|specialist|architect|bid manager|forward deployed)',
@@ -101,7 +101,7 @@ jobs:
               ]
               return any(m in t for m in eu_markers)
 
-          # 1. Greenhouse Public JSON Boards (Keyfactor/PrimeKey, DigiCert, Veriff, Onfido/Entrust)
+          # 1. Greenhouse Public JSON Boards
           greenhouse_boards = [
               {"slug": "keyfactor", "company": "Keyfactor (PrimeKey / EJBCA)", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Remote", "domain_hint": "PKI, HSM & Trust Services"},
               {"slug": "digicert", "company": "DigiCert", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Remote", "domain_hint": "PKI, HSM & Trust Services"},
@@ -135,7 +135,7 @@ jobs:
               except Exception as e:
                   print(f"Greenhouse {gh['slug']} skip: {e}")
 
-          # 2. Lever Public Postings API (iProov)
+          # 2. Lever Public Postings API
           lever_boards = [
               {"slug": "iproov", "company": "iProov", "tier": "EUDI Wallet & Identity Scale-Ups", "default_country": "United Kingdom (Yoti)"}
           ]
@@ -166,7 +166,7 @@ jobs:
               except Exception as e:
                   print(f"Lever {lv['slug']} skip: {e}")
 
-          # 3. SmartRecruiters Public Postings API (Entrust)
+          # 3. SmartRecruiters Public Postings API
           sr_boards = [
               {"slug": "Entrust", "company": "Entrust", "tier": "Tier-1 Citizen ID & Tokens", "default_country": "Remote"}
           ]
@@ -331,7 +331,7 @@ jobs:
               except Exception as e:
                   print(f"Skipping {src['name']}: {e}")
 
-          # 7. Arbeitnow Free European JSON API (Pages 1-5, incl. SwissSign, Utimaco, PKI/HSM)
+          # 7. Arbeitnow Free European JSON API (Pages 1-5)
           for page in [1, 2, 3, 4, 5]:
               try:
                   req = urllib.request.Request(f"https://arbeitnow.com{page}", headers=headers)
@@ -387,6 +387,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add jobs.json
           git diff --quiet && git diff --staged --quiet || (git commit -m "Update EU identity, PKI & trust service vacancies" && git push)
+
 
 
 
