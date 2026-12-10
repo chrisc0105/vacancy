@@ -236,6 +236,11 @@
       color: var(--cyan);
       border: 1px solid rgba(34, 211, 238, 0.25);
     }
+    .badge-role {
+      background: rgba(52, 211, 153, 0.1);
+      color: var(--emerald);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+    }
     .save-btn {
       padding: 0.24rem 0.6rem;
       border-radius: 6px;
@@ -300,11 +305,12 @@
   <header class="topbar">
     <div class="container topbar-inner">
       <div>
-        <span class="eyebrow">Executive Vacancy Radar &bull; Individual Published Vacancies Only</span>
-        <h1>Digital Identity, PKI &amp; IT Leadership</h1>
+        <span class="eyebrow">Executive Vacancy Radar &bull; Project, Program, Portfolio, Product &amp; IT Leadership</span>
+        <h1>Digital Identity, PKI &amp; Delivery Leadership</h1>
       </div>
       <div class="header-actions">
         <span id="statusBadge" class="status-pill">Ready</span>
+        <button onclick="exportFilteredCsv()" class="btn-sm">Export CSV</button>
         <button onclick="loadAllFeeds()" class="btn-sm btn-cyan">Sync Feeds</button>
       </div>
     </div>
@@ -314,9 +320,9 @@
     <!-- KPI Cards -->
     <div class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-label">Matching Vacancies</div>
+        <div class="kpi-label">Targeted Vacancies</div>
         <div id="kpiTotal" class="kpi-value">0</div>
-        <div class="kpi-sub">Individual published postings</div>
+        <div class="kpi-sub">Project, Program, Product &amp; IT Head</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Tier-1 ID &amp; Token Vendors</div>
@@ -338,7 +344,7 @@
     <!-- Quick Focus Pills -->
     <div class="pills-bar">
       <span style="font-size: 0.76rem; color: var(--text-muted);">Quick Filter:</span>
-      <button onclick="resetFilters()" class="pill">All Vacancies</button>
+      <button onclick="resetFilters()" class="pill">All Targeted Roles</button>
       <button onclick="quickDomain('PKI, HSM & Trust Services')" class="pill pill-emerald">PKI / Trust Services</button>
       <button onclick="quickTier('Tier-1 Citizen ID & Tokens')" class="pill pill-purple">Tier-1 ID Vendors</button>
       <button onclick="quickTier('EUDI Wallet & Identity Scale-Ups')" class="pill pill-purple">EUDI &amp; VC Scale-Ups</button>
@@ -383,10 +389,10 @@
         <label for="roleFilter">Leadership Track</label>
         <select id="roleFilter" class="select-field" onchange="renderDashboard()">
           <option value="ALL">All Leadership Tracks</option>
+          <option value="Program & Project Management">Project / Program / Portfolio Mgmt</option>
+          <option value="Product Management">Product Management</option>
+          <option value="Delivery & Operations">Delivery &amp; Service Operations</option>
           <option value="Head of IT">Head of IT / CIO / CTO</option>
-          <option value="Delivery & Operations">Head of Delivery / Operations</option>
-          <option value="Program & Project Management">Senior PM / Program Director</option>
-          <option value="Identity & Security">Identity &amp; Security Leadership</option>
         </select>
       </div>
 
@@ -404,7 +410,7 @@
 
       <div>
         <label for="searchInput">Vendor / Keyword Search</label>
-        <input id="searchInput" class="input-field" oninput="renderDashboard()" type="text" placeholder="e.g. PKI, HSM, Entrust, MDIA..." />
+        <input id="searchInput" class="input-field" oninput="renderDashboard()" type="text" placeholder="e.g. Program, Product, Delivery, PKI..." />
       </div>
     </div>
 
@@ -418,6 +424,8 @@
       <a href="https://ingroupe.com" target="_blank" rel="noopener noreferrer" class="vendor-link">IN Groupe</a>
       <a href="https://entrust.com" target="_blank" rel="noopener noreferrer" class="vendor-link">Entrust</a>
       <a href="https://namirial.com" target="_blank" rel="noopener noreferrer" class="vendor-link">Namirial</a>
+      <a href="https://digicert.com" target="_blank" rel="noopener noreferrer" class="vendor-link">DigiCert</a>
+      <a href="https://keyfactor.com" target="_blank" rel="noopener noreferrer" class="vendor-link">Keyfactor</a>
       <span style="color: var(--text-dim); margin: 0 0.2rem;">|</span>
       <a href="https://ubiqu.com" target="_blank" rel="noopener noreferrer" class="vendor-link scaleup">Ubiqu</a>
       <a href="https://workable.com" target="_blank" rel="noopener noreferrer" class="vendor-link scaleup">Yoti</a>
@@ -437,7 +445,32 @@
   </main>
 
   <script>
-    const SAVED_KEY = "eu_radar_shortlist_v6";
+    const SAVED_KEY = "eu_radar_shortlist_v7";
+
+    // Strict Client-Side Role Filter (mirrors Python collector rules)
+    const INCLUDE_TITLE_RE = /\b((senior |lead |principal |technical |it |digital |enterprise )?(project|program|programme|portfolio|product|delivery)\s+(manager|management|director|lead|owner|head)|head\s+of\s+(it|information technology|technology|digital|delivery|product|products|projects|programs|programmes|portfolio|pmo|operations|service delivery|eu digital identity)|(it|technology|digital|delivery|product|program|programme|portfolio|pmo)\s+director|vp\s+(of\s+)?(it|technology|product|delivery|program|programme|portfolio)|vice\s+president\s+(of\s+)?(it|technology|product|delivery|program|programme|portfolio)|\b(cio|cto|chief information officer|chief technology officer)\b|service\s+(delivery|operations)\s+manager|pmo\s+(manager|director|lead|head))\b/i;
+
+    const EXCLUDE_TITLE_RE = /\b(hr|human resources|recruiter|recruiting|talent|people partner|people ops|devops|devsecops|sre|site reliability|engineer|engineering|developer|programmer|coder|software|frontend|front-end|backend|back-end|fullstack|full-stack|qa|quality assurance|test automation|sdet|architect|marketing|seo|sem|content|copywriter|social media|brand|communications|pr|public relations|growth|demand gen|administrator|admin|sysadmin|system admin|network admin|office manager|receptionist|assistant|secretary|clerk|sales|account executive|account manager|sdr|bdr|business development|commercial|presales|pre-sales|customer success|solutions consultant|support|helpdesk|service desk|technician|analyst|intern|internship|graduate|trainee|junior|legal|counsel|lawyer|paralegal|finance|accountant|accounting|payroll|controller|audit)\b/i;
+
+    function isTargetRoleClient(title) {
+      if (!title) return false;
+      if (EXCLUDE_TITLE_RE.test(title)) return false;
+      return INCLUDE_TITLE_RE.test(title);
+    }
+
+    function classifyRoleClient(title, existingTrack) {
+      const t = (title || "").toLowerCase();
+      if (/(head of it|\bcio\b|\bcto\b|it director|technology director|head of technology|head of information|head of eu digital identity)/.test(t)) {
+        return "Head of IT";
+      }
+      if (/(delivery|operations|service)/.test(t)) {
+        return "Delivery & Operations";
+      }
+      if (t.includes("product")) {
+        return "Product Management";
+      }
+      return existingTrack || "Program & Project Management";
+    }
 
     const VERIFIED_INDIVIDUAL_VACANCIES = [
       {
@@ -453,24 +486,11 @@
         posted: "Active Call",
         summary: "Directs tendering, architecture, security compliance, and operation of Malta's EUDI Wallet under Regulation (EU) 2024/1183.",
         url: "https://jobhound.mt"
-      },
-      {
-        id: "euspa-sec-mgr",
-        title: "Operations Security Manager",
-        company: "EU Agency for the Space Programme (EUSPA)",
-        tier: "Public Sector & EU Agencies",
-        country: "Czechia",
-        city: "Prague, Czechia",
-        roleTrack: "Identity & Security",
-        domain: "Executive IT & GovTech",
-        source: "EUSPA Official Portal",
-        posted: "Active Call",
-        summary: "Oversees operational security frameworks, accreditation, and high-assurance service continuity across EU-wide infrastructure.",
-        url: "https://europa.eu"
       }
     ];
 
     let allJobs = [...VERIFIED_INDIVIDUAL_VACANCIES];
+    let lastFilteredJobs = [...VERIFIED_INDIVIDUAL_VACANCIES];
     let savedOnly = false;
 
     function getSavedIds() {
@@ -565,11 +585,13 @@
           if (Array.isArray(localData.jobs)) {
             localData.jobs.forEach((j, idx) => {
               if (j.isDirectRole === false) return;
+              if (!isTargetRoleClient(j.title)) return;
               const combinedText = `${j.title || ""} ${j.company || ""} ${j.summary || ""}`;
               merged.push({
                 ...j,
                 id: j.id || `gh-${idx}-${(j.title || "").slice(0, 12)}`,
                 tier: j.tier || "EUDI Wallet & Identity Scale-Ups",
+                roleTrack: classifyRoleClient(j.title, j.roleTrack),
                 domain: classifyDomainClient(combinedText, j.domain),
                 country: detectCountry(`${j.country || ""} ${j.city || ""} ${j.title || ""} ${j.company || ""}`, j.country === "Remote")
               });
@@ -586,8 +608,8 @@
         return true;
       });
 
-      badge.textContent = `${allJobs.length} Individual Vacancies`;
-      meta.textContent = `Last synced at ${new Date().toLocaleTimeString()} • Showing individual published vacancies across Citizen ID, EUDI Wallet & PKI / Trust Services.`;
+      badge.textContent = `${allJobs.length} Targeted Roles`;
+      meta.textContent = `Last synced at ${new Date().toLocaleTimeString()} • Filtered strictly to Project, Program, Portfolio, Product, Delivery & Head of IT roles.`;
       renderDashboard();
     }
 
@@ -605,9 +627,11 @@
         const matchCountry = country === "ALL" || job.country === country;
         const matchRole = role === "ALL" || job.roleTrack === role;
         const matchDomain = domain === "ALL" || job.domain === domain;
-        const matchSearch = !search || `${job.title} ${job.company} ${job.summary} ${job.city} ${job.tier} ${job.domain}`.toLowerCase().includes(search);
+        const matchSearch = !search || `${job.title} ${job.company} ${job.summary} ${job.city} ${job.tier} ${job.domain} ${job.roleTrack}`.toLowerCase().includes(search);
         return matchSaved && matchTier && matchCountry && matchRole && matchDomain && matchSearch;
       });
+
+      lastFilteredJobs = filtered;
 
       document.getElementById("kpiTotal").textContent = filtered.length;
       document.getElementById("kpiTier1").textContent = filtered.filter(j => j.tier === "Tier-1 Citizen ID & Tokens").length;
@@ -616,7 +640,7 @@
 
       const grid = document.getElementById("jobsGrid");
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="empty-state">No individual vacancies match your current filters. Click <strong>All Vacancies</strong> above or run your GitHub Actions workflow to fetch today's latest postings.</div>`;
+        grid.innerHTML = `<div class="empty-state">No targeted leadership vacancies match your current filters. Click <strong>All Targeted Roles</strong> above or run your GitHub Actions workflow to fetch today's latest postings.</div>`;
         return;
       }
 
@@ -627,8 +651,9 @@
           <div>
             <div class="card-top">
               <div class="badges">
-                <span class="badge badge-tier">${job.tier}</span>
+                <span class="badge badge-role">${job.roleTrack}</span>
                 <span class="badge badge-domain">${job.domain}</span>
+                <span class="badge badge-tier">${job.tier}</span>
               </div>
               <button onclick="toggleSave('${job.id}')" class="save-btn ${isSaved ? 'saved' : ''}">
                 ${isSaved ? '&#9733; Saved' : '&#9734; Save'}
@@ -650,9 +675,27 @@
       `}).join("");
     }
 
+    function exportFilteredCsv() {
+      if (!lastFilteredJobs.length) return;
+      const headers = ["Title", "Company", "Location", "Country", "Track", "Domain", "Tier", "Source", "Posted", "URL"];
+      const escapeCsv = val => `"${String(val || "").replace(/"/g, '""')}"`;
+      const rows = [
+        headers.join(","),
+        ...lastFilteredJobs.map(j => [
+          j.title, j.company, j.city, j.country, j.roleTrack, j.domain, j.tier, j.source, j.posted, j.url
+        ].map(escapeCsv).join(","))
+      ];
+      const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `eu-identity-leadership-vacancies-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+    }
+
     loadAllFeeds();
   </script>
 </body>
 </html>
+
 
 
